@@ -64,6 +64,8 @@
 
 .member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-toggle,
 .member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-toggle,
+.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-mobile-notifications,
+.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-mobile-notifications,
 .member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-mobile-toggle,
 .member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-mobile-toggle {
   border-color: #496555;
@@ -75,6 +77,8 @@
 
 .member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-toggle:hover,
 .member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-toggle:hover,
+.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-mobile-notifications:hover,
+.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-mobile-notifications:hover,
 .member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-mobile-toggle:hover,
 .member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-mobile-toggle:hover {
   color: #fff;
@@ -235,6 +239,8 @@
 .member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-logout:focus-visible,
 .member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-toggle:focus-visible,
 .member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-toggle:focus-visible,
+.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-mobile-notifications:focus-visible,
+.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-mobile-notifications:focus-visible,
 .member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-mobile-toggle:focus-visible,
 .member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-mobile-toggle:focus-visible {
   outline: 3px solid #f1c66c;

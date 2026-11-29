@@ -1395,7 +1395,7 @@ function ClientDiscoveryShowcase({ defaultLocation = 'Zamboanga City' }) {
         <div className="showcase-header">
           <div>
             <p className="eyebrow" style={{ marginBottom: '6px' }}>AI smart recommendations · nearby &amp; high conduct</p>
-            <h2 style={{ marginBottom: '4px' }}>Recommended gardening services near you</h2>
+            <h2 style={{ marginBottom: '4px' }}>Recommended near you</h2>
             <p className="field-note" style={{ margin: 0 }}>
               Ranked by Zamboanga City barangay proximity ({referenceLocation}), verified review scores, and clean service conduct. Advisory only—you always choose who to inquire or book.
             </p>
@@ -2269,7 +2269,7 @@ function UserDashboard({ user, profileData, loading = false, onSaved, activeTab 
                   </div>
                   <div className="botanical-hero-meta-item">
                     <strong>{role === 'gardener' ? (counts.services ?? 0) : (counts.unread_notifications ?? 0)}</strong>
-                    <span>{role === 'gardener' ? 'Services' : 'Alerts'}</span>
+                    <span>{role === 'gardener' ? 'Services' : 'Unread'}</span>
                   </div>
                 </div>
               </div>

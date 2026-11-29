@@ -1415,6 +1415,11 @@ textarea {
 .notif-row-clean.notif-tone--olive:hover { background: #EAF0E2 !important; }
 .notif-tile-tone--olive { background: #DCE6D0 !important; color: #3D522D !important; }
 
+/* Client notifications keep the tone backgrounds but drop the accent border. */
+.member-workspace[data-workspace='client'] .notif-row-clean {
+  border-left: 0 !important;
+}
+
 /* 14. Animated Botanical Logout Confirmation Modal */
 @keyframes botanicalModalPop {
   from { opacity: 0; transform: scale(0.92) translateY(12px); }
@@ -2614,5 +2619,704 @@ textarea {
 @media (max-width: 560px) {
   .inq-hub-stats {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .dashboard-page.member-workspace .botanical-hero-banner {
+    gap: 16px;
+    margin-bottom: 16px;
+    padding: 20px;
+    border-radius: var(--radius-lg);
+  }
+  .dashboard-page.member-workspace .botanical-hero-banner .eyebrow {
+    margin-bottom: 4px;
+    font-size: 10px;
+  }
+  .dashboard-page.member-workspace .botanical-hero-banner h2 {
+    font-size: clamp(21px, 6vw, 25px);
+    line-height: 1.2;
+  }
+  .dashboard-page.member-workspace .botanical-hero-banner p {
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .dashboard-page.member-workspace .botanical-hero-meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+    text-align: center;
+  }
+  .dashboard-page.member-workspace .botanical-hero-meta-item {
+    min-width: 0;
+  }
+  .dashboard-page.member-workspace .botanical-hero-meta-item strong {
+    font-size: 21px;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .dashboard-page.member-workspace .botanical-hero-meta-item span {
+    font-size: 9px;
+    letter-spacing: 0.03em;
+  }
+  .dashboard-page.member-workspace .botanical-feature-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .dashboard-page.member-workspace .botanical-tile {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 108px;
+    padding: 14px;
+    border-radius: var(--radius-md);
+  }
+  .dashboard-page.member-workspace .botanical-tile-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+  .dashboard-page.member-workspace .botanical-tile-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+  .dashboard-page.member-workspace .botanical-tile-copy strong {
+    font-size: 13.5px;
+    line-height: 1.25;
+  }
+  .dashboard-page.member-workspace .botanical-tile-copy span {
+    font-size: 10.5px;
+    line-height: 1.35;
+  }
+  .mobile-bottom-nav {
+    padding-right: 6px;
+    padding-left: 6px;
+  }
+  .mobile-bottom-nav a {
+    gap: 2px;
+    min-height: 50px;
+    font-size: 10px;
+  }
+  .mobile-bottom-nav a span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mobile-bottom-nav .mobile-nav-badge {
+    top: 3px;
+    right: 22%;
+  }
+}
+
+/* 19. Mobile content layout — standalone-feel spacing and sizing.
+   Navigation markup/rules are intentionally untouched. */
+@media (max-width: 760px) {
+  .dashboard-page.member-workspace > .dashboard-content,
+  .dashboard-page.member-workspace > .app-sidebar.is-collapsed + .dashboard-content,
+  .marketplace-page > .container {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    padding: 20px 16px calc(88px + env(safe-area-inset-bottom));
+    box-sizing: border-box;
+  }
+
+  .dashboard-page.member-workspace .dashboard-content > *,
+  .marketplace-page > .container > * {
+    min-width: 0;
+  }
+
+  .dashboard-page.member-workspace .dashboard-hero-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .botanical-hero-banner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-page.member-workspace .botanical-hero-banner,
+  .marketplace-page .botanical-hero-banner {
+    gap: 12px;
+    margin-bottom: 14px;
+    padding: 18px;
+    border-radius: var(--radius-lg);
+  }
+
+  .dashboard-page.member-workspace .botanical-hero-art,
+  .marketplace-page .botanical-hero-art {
+    display: none;
+  }
+
+  .dashboard-page.member-workspace .botanical-hero-banner h2,
+  .marketplace-page .botanical-hero-banner h1 {
+    margin-bottom: 6px;
+    font-size: clamp(24px, 7vw, 28px);
+    line-height: 1.16;
+  }
+
+  .dashboard-page.member-workspace .botanical-hero-banner p,
+  .marketplace-page .botanical-hero-banner p {
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .dashboard-page.member-workspace .botanical-hero-meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+
+  .dashboard-page.member-workspace .botanical-hero-meta-item {
+    min-width: 0;
+  }
+
+  .dashboard-page.member-workspace .botanical-feature-tiles {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .marketplace-page .marketplace-filters {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 12px;
+    border-radius: var(--radius-md);
+  }
+
+  .marketplace-page .result-count {
+    margin-bottom: 12px;
+  }
+
+  .marketplace-page .marketplace-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .marketplace-page .marketplace-card-media {
+    aspect-ratio: 16 / 9;
+  }
+
+  .marketplace-page .marketplace-card-body {
+    padding: 14px;
+  }
+
+  .marketplace-page .visual-market-card h2 {
+    margin-bottom: 6px;
+    font-size: 18px;
+    line-height: 1.25;
+  }
+
+  .marketplace-page .visual-market-card p {
+    min-height: 0;
+    font-size: 12.5px;
+    -webkit-line-clamp: 2;
+  }
+
+  .marketplace-page .service-meta,
+  .marketplace-page .marketplace-card-footer {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+
+  .marketplace-page .card-price {
+    white-space: normal;
+  }
+
+  .marketplace-page .pagination {
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .dashboard-page.member-workspace .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .dashboard-page.member-workspace .dashboard-panel,
+  .dashboard-page.member-workspace .showcase-panel {
+    padding: 16px;
+    border-radius: var(--radius-md);
+  }
+
+  .dashboard-page.member-workspace .dashboard-service-grid,
+  .dashboard-page.member-workspace .dashboard-activity,
+  .dashboard-page.member-workspace .dashboard-bottom-pair,
+  .dashboard-page.member-workspace .showcase-reviews-grid,
+  .dashboard-page.member-workspace .workspace-onboarding-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .dashboard-page.member-workspace .showcase-header h2 {
+    font-size: 18px;
+  }
+
+  .dashboard-page.member-workspace .activity-row {
+    gap: 10px;
+  }
+
+  .dashboard-page.member-workspace .activity-row strong {
+    font-size: 13px;
+  }
+
+  .inq-hub-shell {
+    gap: 12px;
+  }
+
+  .inq-hub-hero {
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px;
+    border-radius: var(--radius-lg);
+  }
+
+  .inq-hub-hero h1 {
+    font-size: clamp(24px, 7vw, 28px);
+  }
+
+  .inq-hub-subtitle {
+    font-size: 12.5px;
+  }
+
+  .inq-hub-actions {
+    width: 100%;
+  }
+
+  .inq-hub-btn-primary,
+  .inq-hub-btn-soft {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+
+  .inq-hub-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .inq-hub-stat {
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: 12px;
+  }
+
+  .inq-hub-stat-label {
+    font-size: 10.5px;
+  }
+
+  .inq-hub-stat-value {
+    font-size: 18px;
+  }
+
+  .inq-hub-stat-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+  }
+
+  .inq-hub-stat-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .inq-hub-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 10px;
+    border-radius: var(--radius-md);
+  }
+
+  .inq-hub-search {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .inq-hub-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .inq-hub-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .inq-hub-chip,
+  .inq-hub-sort {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .inq-hub-empty {
+    padding: 24px 16px;
+  }
+
+  .inq-hub-card {
+    padding: 14px;
+  }
+
+  .inquiry-content h1,
+  .booking-content h1,
+  .communication-heading h1 {
+    margin-bottom: 14px;
+  }
+
+  .inquiry-form,
+  .booking-form,
+  .review-form {
+    width: 100%;
+    max-width: none;
+    margin-top: 16px;
+    padding: 16px;
+  }
+
+  .inquiry-form .form-row,
+  .booking-form .form-row,
+  .profile-form .form-row,
+  .agreement-edit-form .form-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .inquiry-form .register-stepper,
+  .booking-form .register-stepper,
+  .agreement-edit-form .register-stepper,
+  .response-stepper {
+    gap: 6px;
+  }
+
+  .inquiry-form .register-step-pill,
+  .booking-form .register-step-pill,
+  .agreement-edit-form .register-step-pill,
+  .response-stepper .register-step-pill {
+    gap: 6px;
+    padding: 7px 8px;
+    font-size: 11.5px;
+  }
+
+  .inquiry-form .register-step-num,
+  .booking-form .register-step-num,
+  .agreement-edit-form .register-step-num,
+  .response-stepper .register-step-num {
+    width: 20px;
+    height: 20px;
+    font-size: 10.5px;
+  }
+
+  .register-step-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .register-step-actions .button,
+  .register-step-actions .register-back-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .category-specs-grid,
+  .addon-picker-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .price-predictor-box,
+  .estimate-summary-card,
+  .booking-agreement-summary,
+  .payment-status-panel {
+    padding: 12px;
+    border-radius: var(--radius-md);
+  }
+
+  .inquiry-content .estimate-meta-grid,
+  .inquiry-content .detail-facts,
+  .booking-content .estimate-meta-grid,
+  .booking-content .detail-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .inquiry-review-summary > div {
+    display: grid;
+    gap: 2px;
+  }
+
+  .inquiry-review-summary dt {
+    flex-basis: auto;
+  }
+
+  .quotation-card {
+    padding: 12px;
+  }
+
+  .inquiry-photo-list,
+  .request-photo-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .booking-filter-bar {
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin: 14px -16px 16px;
+    padding: 0 16px 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .booking-filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .booking-filter-pill {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .booking-stepper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 14px 0 12px;
+  }
+
+  .booking-step {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .booking-step-copy strong {
+    font-size: 12px;
+  }
+
+  .booking-step-copy small {
+    font-size: 10.5px;
+  }
+
+  .booking-detail-card {
+    padding: 16px;
+  }
+
+  .payment-channel-tabs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .payment-due-chip {
+    width: 100%;
+    text-align: left;
+  }
+
+  .payment-record-card {
+    padding: 12px;
+  }
+
+  .communication-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .communication-heading .inline-actions {
+    width: 100%;
+  }
+
+  .communication-heading .button {
+    flex: 1 1 auto;
+  }
+
+  .member-workspace .msg-inbox-panel,
+  .member-workspace .msg-thread-panel {
+    height: min(68dvh, 560px);
+    min-height: 360px;
+  }
+
+  .msg-inbox-header,
+  .msg-thread-body,
+  .member-workspace .msg-compose-form {
+    padding: 12px;
+  }
+
+  .msg-inbox-top,
+  .msg-inbox-project-row,
+  .msg-inbox-preview-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .member-workspace .msg-compose-form {
+    gap: 6px;
+  }
+
+  .member-workspace .msg-compose-form .button {
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
+
+  .notif-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .notif-filter-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .notif-filter-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .notif-filter-pill {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .notification-item {
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .notification-row-top {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .notif-message-clamp {
+    font-size: 12.5px;
+  }
+
+  .assistant-gemini-header {
+    gap: 8px;
+    padding: 10px 14px;
+  }
+
+  .assistant-gemini-brand,
+  .assistant-gemini-title,
+  .assistant-gemini-actions {
+    min-width: 0;
+  }
+
+  .assistant-gemini-title strong,
+  .assistant-gemini-title span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .assistant-gemini-title strong {
+    font-size: 14px;
+  }
+
+  .assistant-gemini-actions {
+    gap: 6px;
+  }
+
+  .assistant-gemini-quota {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .assistant-gemini-newchat {
+    padding: 6px 10px;
+    font-size: 11.5px;
+  }
+
+  .assistant-gemini-scroll {
+    padding: 18px 14px 12px;
+  }
+
+  .assistant-gemini-art {
+    width: 110px;
+  }
+
+  .assistant-gemini-welcome h1 {
+    margin-bottom: 16px;
+    font-size: 25px;
+  }
+
+  .assistant-gemini-prompt-card {
+    padding: 12px;
+    border-radius: 14px;
+  }
+
+  .assistant-gemini-messages {
+    gap: 16px;
+  }
+
+  .assistant-gemini-user-pill {
+    max-width: 90%;
+    font-size: 13.5px;
+  }
+
+  .assistant-gemini-reply-body {
+    font-size: 14px;
+  }
+
+  .assistant-gemini-composer-dock {
+    padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .assistant-gemini-composer {
+    padding: 6px 8px 6px 14px;
+    border-radius: 24px;
+  }
+
+  .assistant-gemini-composer textarea {
+    min-height: 34px;
+    font-size: 14px;
+  }
+
+  .assistant-gemini-send {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (max-width: 560px) {
+  .dashboard-page.member-workspace .botanical-hero-meta-item strong {
+    font-size: 19px;
+  }
+
+  .dashboard-page.member-workspace .botanical-hero-meta-item span {
+    font-size: 8.5px;
+  }
+
+  .inq-hub-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .inq-hub-stat {
+    padding: 8px 10px;
+  }
+
+  .inq-hub-stat-label {
+    font-size: 9.5px;
+  }
+
+  .inq-hub-stat-value {
+    font-size: 16px;
+  }
+
+  .inq-hub-stat-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .inquiry-content .estimate-meta-grid,
+  .inquiry-content .detail-facts,
+  .booking-content .estimate-meta-grid,
+  .booking-content .detail-facts {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

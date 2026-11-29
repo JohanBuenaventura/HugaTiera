@@ -21,6 +21,7 @@ import './App.css'
 import './App.css'
 import './ClientGardener.css'
 import './styles/botanical.css'
+import './styles/mobile.css'
 import editorialAbout from './assets/editorial-about.jpg'
 import editorialFeature from './assets/editorial-feature.jpg'
 import editorialProcess1 from './assets/editorial-process-1.jpg'
@@ -35,6 +36,10 @@ import { AuthProvider } from './context/AuthContext'
 import ErrorBoundary from './components/ErrorBoundary'
 import ProtectedRoute from './components/ProtectedRoute'
 import { useAuth } from './hooks/useAuth'
+import useIsMobile from './hooks/useIsMobile'
+import MobileClientApp from './mobile/MobileClientApp'
+import MobileGardenerApp from './mobile/MobileGardenerApp'
+import MobileLoginPage from './mobile/MobileLoginPage'
 import {
   FLOATING_MESSAGE_ICON_LABEL,
   shouldShowFloatingMessageIcon,
@@ -665,6 +670,21 @@ function PublicRedirect() {
   return <Navigate to={user ? '/dashboard' : '/'} replace />
 }
 
+function MobileWorkspaceApp(props) {
+  const { user } = useAuth()
+  return user?.role === 'client' ? <MobileClientApp {...props} /> : <MobileGardenerApp {...props} />
+}
+
+function ResponsiveRoute({ desktop: Desktop, mobile: Mobile, mobileRoles, ...props }) {
+  const isMobile = useIsMobile()
+  const { user } = useAuth()
+  const role = user?.role || 'guest'
+  const roleAllowed = mobileRoles ? mobileRoles.includes(role) : true
+  const useMobileUi = isMobile && Boolean(Mobile) && roleAllowed
+
+  return useMobileUi ? <Mobile {...props} /> : <Desktop {...props} />
+}
+
 function App() {
   return (
     <BrowserRouter>
@@ -674,26 +694,26 @@ function App() {
           <Suspense fallback={<div className="route-loading" role="status" aria-live="polite">Loading page...</div>}>
             <Routes>
               <Route path="/" element={<HomePage />} />
-              <Route path="/services" element={<ServicesPage />} />
-              <Route path="/services/:serviceId" element={<ServiceDetailPage />} />
-              <Route path="/gardeners/:gardenerId" element={<GardenerPage />} />
-              <Route path="/login" element={<LoginPage />} />
+              <Route path="/services" element={<ResponsiveRoute desktop={ServicesPage} mobile={MobileClientApp} mobileRoles={['guest', 'client']} />} />
+              <Route path="/services/:serviceId" element={<ResponsiveRoute desktop={ServiceDetailPage} mobile={MobileClientApp} mobileRoles={['guest', 'client']} />} />
+              <Route path="/gardeners/:gardenerId" element={<ResponsiveRoute desktop={GardenerPage} mobile={MobileClientApp} mobileRoles={['guest', 'client']} />} />
+              <Route path="/login" element={<ResponsiveRoute desktop={LoginPage} mobile={MobileLoginPage} />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route element={<ProtectedRoute />}>
-                <Route path="/assistant" element={<AssistantPage />} />
-                <Route path="/dashboard" element={<DashboardPage />} />
-                <Route path="/inquiries/:inquiryId" element={<InquiryPage detail />} />
+                <Route path="/assistant" element={<ResponsiveRoute desktop={AssistantPage} mobile={MobileClientApp} mobileRoles={['client']} />} />
+                <Route path="/dashboard" element={<ResponsiveRoute desktop={DashboardPage} mobile={MobileWorkspaceApp} mobileRoles={['client', 'gardener']} />} />
+                <Route path="/inquiries/:inquiryId" element={<ResponsiveRoute desktop={InquiryPage} mobile={MobileWorkspaceApp} mobileRoles={['client', 'gardener']} detail />} />
                 <Route element={<ProtectedRoute roles={['client', 'gardener', 'clerk', 'administrator']} />}>
-                  <Route path="/notifications" element={<CommunicationPage mode="notifications" />} />
+                  <Route path="/notifications" element={<ResponsiveRoute desktop={CommunicationPage} mobile={MobileWorkspaceApp} mobileRoles={['client', 'gardener']} mode="notifications" />} />
                 </Route>
                 <Route element={<ProtectedRoute roles={['client', 'gardener']} />}>
-                  <Route path="/profile" element={<DashboardPage profileView />} />
-                  <Route path="/inquiries" element={<InquiryPage />} />
-                  <Route path="/inquiries/new" element={<InquiryPage create />} />
-                  <Route path="/messages" element={<CommunicationPage mode="messages" />} />
-                  <Route path="/bookings" element={<BookingPage />} />
-                  <Route path="/bookings/new" element={<BookingPage create />} />
-                  <Route path="/bookings/:bookingId" element={<BookingPage detail />} />
+                  <Route path="/profile" element={<ResponsiveRoute desktop={DashboardPage} mobile={MobileWorkspaceApp} mobileRoles={['client', 'gardener']} profileView />} />
+                  <Route path="/inquiries" element={<ResponsiveRoute desktop={InquiryPage} mobile={MobileWorkspaceApp} mobileRoles={['client', 'gardener']} />} />
+                  <Route path="/inquiries/new" element={<ResponsiveRoute desktop={InquiryPage} mobile={MobileClientApp} mobileRoles={['client']} create />} />
+                  <Route path="/messages" element={<ResponsiveRoute desktop={CommunicationPage} mobile={MobileWorkspaceApp} mobileRoles={['client', 'gardener']} mode="messages" />} />
+                  <Route path="/bookings" element={<ResponsiveRoute desktop={BookingPage} mobile={MobileWorkspaceApp} mobileRoles={['client', 'gardener']} />} />
+                  <Route path="/bookings/new" element={<ResponsiveRoute desktop={BookingPage} mobile={MobileClientApp} mobileRoles={['client']} create />} />
+                  <Route path="/bookings/:bookingId" element={<ResponsiveRoute desktop={BookingPage} mobile={MobileWorkspaceApp} mobileRoles={['client', 'gardener']} detail />} />
                 </Route>
               </Route>
               <Route path="*" element={<PublicRedirect />} />

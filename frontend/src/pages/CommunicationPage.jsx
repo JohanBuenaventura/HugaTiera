@@ -466,7 +466,7 @@ export default function CommunicationPage({ mode = 'messages' }) {
                 <Link className="button button-outline button-sm" to="/dashboard?tab=payments">Open payment desk</Link>
               ) : user?.role === 'administrator' ? (
                 <Link className="button button-outline button-sm" to="/dashboard">Back to dashboard</Link>
-              ) : (
+              ) : user?.role === 'client' ? null : (
                 <Link className="button button-outline button-sm" to="/messages">Open messages</Link>
               )}
             </div>
