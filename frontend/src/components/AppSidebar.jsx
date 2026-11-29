@@ -232,7 +232,7 @@ export default function AppSidebar() {
     target.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  const mobileNavLinks = links.slice(0, 4)
+  const mobileNavLinks = [...links.slice(0, 4), ...links.filter((item) => item.label === 'Messages')].slice(0, 5)
 
   return (
     <>
@@ -250,6 +250,18 @@ export default function AppSidebar() {
           >
             <span className="brand-mark" aria-hidden="true"><Leaf size={18} /></span>
             <span className="app-sidebar-brand-label">Huga<span>Tiera</span></span>
+          </Link>
+          <Link
+            className="app-sidebar-mobile-notifications"
+            to="/notifications"
+            onClick={closeMobile}
+            aria-label={`Notifications${unreadCounts.notifications > 0 ? `, ${unreadCounts.notifications} unread` : ''}`}
+            title="Notifications"
+          >
+            <Bell size={20} />
+            {unreadCounts.notifications > 0 && (
+              <b className="notification-badge">{unreadCounts.notifications > 99 ? '99+' : unreadCounts.notifications}</b>
+            )}
           </Link>
           <button
             className="app-sidebar-toggle"
@@ -290,7 +302,7 @@ export default function AppSidebar() {
                 const isGroupCollapsed = !collapsed && Boolean(collapsedGroups[groupKey])
                 const groupUnread = section.items.reduce((sum, entry) => sum + Number(entry.badge || 0), 0)
                 return (
-                  <div key={groupKey} className={`app-sidebar-group${isGroupCollapsed ? ' is-group-collapsed' : ''}`}>
+                  <div key={groupKey} data-group={section.label} className={`app-sidebar-group${isGroupCollapsed ? ' is-group-collapsed' : ''}`}>
                     <button
                       type="button"
                       className={`app-sidebar-section-btn${sectionIdx > 0 ? ' is-secondary' : ''}`}
