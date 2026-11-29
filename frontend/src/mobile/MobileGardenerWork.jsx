@@ -9,9 +9,10 @@ import {
   Clock,
   MapPin,
   MessageCircle,
+  Pencil,
   Send,
+  Sprout,
   Trash2,
-  Wrench,
 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import { agreementsApi } from '../services/agreements'
@@ -334,7 +335,7 @@ function InquiryDetailScreen({ id }) {
                   <button className="mobile-primary-button is-small" type="button" disabled={busy} onClick={approveAgreement}><Check size={14} aria-hidden="true" /> Approve v{activeAgreement.version}</button>
                 )}
                 {activeAgreement.status === 'proposed' && (
-                  <button className="mobile-text-button" type="button" onClick={openAgreementEditor}><Wrench size={14} aria-hidden="true" /> Propose revision</button>
+                  <button className="mobile-text-button" type="button" onClick={openAgreementEditor}><Pencil size={14} aria-hidden="true" /> Propose revision</button>
                 )}
                 {activeAgreement.booking_id && (
                   <Link className="mobile-text-button" to={`/bookings/${activeAgreement.booking_id}`}>View booking <ArrowRight size={14} aria-hidden="true" /></Link>
@@ -353,7 +354,7 @@ function InquiryDetailScreen({ id }) {
               <MobileCard title="Your active offer" status="Sent" meta={`Amount: ${formatPeso(myActiveQuote.amount)}`}>
                 <p className="mobile-card-copy">{myActiveQuote.details}</p>
                 <div className="mobile-row-actions">
-                  <button className="mobile-text-button" type="button" onClick={openReviseOffer}><Wrench size={14} aria-hidden="true" /> Revise offer</button>
+                  <button className="mobile-text-button" type="button" onClick={openReviseOffer}><Pencil size={14} aria-hidden="true" /> Revise offer</button>
                   <button className="mobile-text-button is-danger" type="button" disabled={busy} onClick={withdrawOffer}><Trash2 size={14} aria-hidden="true" /> Withdraw</button>
                 </div>
               </MobileCard>
@@ -413,7 +414,7 @@ function InquiryDetailScreen({ id }) {
           <MobileBarangayField label="Location" value={agreementForm.location} onChange={(event) => setAgreementForm({ ...agreementForm, location: event.target.value })} required />
           <MobileField label="Conditions"><textarea rows="3" value={agreementForm.conditions} onChange={(event) => setAgreementForm({ ...agreementForm, conditions: event.target.value })} /></MobileField>
           <p className="mobile-rule-note">Saving creates a new version and resets both approvals.</p>
-          <button className="mobile-primary-button" type="submit" disabled={busy}><Wrench size={15} aria-hidden="true" /> {busy ? 'Saving...' : 'Save new version'}</button>
+          <button className="mobile-primary-button" type="submit" disabled={busy}><Pencil size={15} aria-hidden="true" /> {busy ? 'Saving...' : 'Save new version'}</button>
         </form>
       </MobileSheet>
     </MobileScreen>
@@ -588,7 +589,7 @@ function BookingDetailScreen({ id }) {
                 </>
               )}
               {booking.status === 'accepted' && (
-                <button className="mobile-primary-button is-small" type="button" disabled={busy || booking.booking_stage !== 'booked'} onClick={() => updateStatus('in_progress')}><Wrench size={14} aria-hidden="true" /> Start service</button>
+                <button className="mobile-primary-button is-small" type="button" disabled={busy || booking.booking_stage !== 'booked'} onClick={() => updateStatus('in_progress')}><Sprout size={14} aria-hidden="true" /> Start service</button>
               )}
               {booking.status === 'in_progress' && (
                 <button className="mobile-primary-button is-small" type="button" disabled={busy} onClick={() => updateStatus('completed')}><Check size={14} aria-hidden="true" /> Mark completed</button>

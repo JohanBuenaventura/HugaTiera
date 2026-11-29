@@ -4,7 +4,7 @@ import {
   CalendarDays,
   ClipboardList,
   MessageCircle,
-  Wrench,
+  Sprout,
 } from 'lucide-react'
 import AppSidebar from '../components/AppSidebar'
 import { useAuth } from '../hooks/useAuth'
@@ -72,7 +72,7 @@ function MobileOverview() {
           <span>Bookings</span>
         </Link>
         <Link className="mobile-stat-tile" to="/dashboard?tab=services">
-          <Wrench size={18} aria-hidden="true" />
+          <Sprout size={18} aria-hidden="true" />
           <strong>{counts.services ?? 0}</strong>
           <span>Services</span>
         </Link>
@@ -94,7 +94,7 @@ function MobileOverview() {
             <span>Jobs and blocked dates</span>
           </Link>
           <Link to="/dashboard?tab=services">
-            <Wrench size={20} aria-hidden="true" />
+            <Sprout size={20} aria-hidden="true" />
             <strong>My services</strong>
             <span>Edit listings</span>
           </Link>

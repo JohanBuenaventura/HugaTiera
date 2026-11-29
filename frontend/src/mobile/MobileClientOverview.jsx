@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarDays, ClipboardList, MessageCircle, Sparkles, Wrench } from 'lucide-react'
+import { CalendarDays, ClipboardList, MessageCircle, Sparkles, Sprout } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 import {
   bookingsApi,
@@ -74,7 +74,7 @@ export default function MobileClientOverview() {
           <span>Bookings</span>
         </Link>
         <Link className="mobile-stat-tile" to="/services">
-          <Wrench size={18} aria-hidden="true" />
+          <Sprout size={18} aria-hidden="true" />
           <strong>{data?.serviceTotal ?? 0}</strong>
           <span>Services</span>
         </Link>
@@ -89,7 +89,7 @@ export default function MobileClientOverview() {
             <span>Let gardeners send offers</span>
           </Link>
           <Link to="/services">
-            <Wrench size={20} aria-hidden="true" />
+            <Sprout size={20} aria-hidden="true" />
             <strong>Find a gardener</strong>
             <span>Browse local services</span>
           </Link>

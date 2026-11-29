@@ -6,11 +6,11 @@ import {
   Eye,
   EyeOff,
   Image as ImageIcon,
+  Pencil,
   Plus,
   Save,
   Trash2,
   Users,
-  Wrench,
 } from 'lucide-react'
 import {
   WEEKDAY_OPTIONS,
@@ -197,7 +197,7 @@ function ServicesScreen() {
               status={Number(service.is_active) === 1 ? 'Visible' : 'Hidden'}
               footer={
                 <div className="mobile-row-actions">
-                  <button className="mobile-text-button" type="button" onClick={() => openEdit(service)}><Wrench size={14} aria-hidden="true" /> Edit</button>
+                  <button className="mobile-text-button" type="button" onClick={() => openEdit(service)}><Pencil size={14} aria-hidden="true" /> Edit</button>
                   <button className="mobile-text-button" type="button" disabled={busy} onClick={() => toggleVisibility(service)}>
                     <Eye size={14} aria-hidden="true" /> {Number(service.is_active) === 1 ? 'Hide' : 'Show'}
                   </button>
@@ -369,7 +369,7 @@ function PortfolioScreen() {
               meta={item.description || 'Gardening work sample'}
               footer={
                 <div className="mobile-row-actions">
-                  <button className="mobile-text-button" type="button" onClick={() => openEdit(item)}><Wrench size={14} aria-hidden="true" /> Edit</button>
+                  <button className="mobile-text-button" type="button" onClick={() => openEdit(item)}><Pencil size={14} aria-hidden="true" /> Edit</button>
                   <button className="mobile-text-button is-danger" type="button" onClick={() => setDeleteTarget(item)}><Trash2 size={14} aria-hidden="true" /> Delete</button>
                 </div>
               }

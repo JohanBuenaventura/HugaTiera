@@ -14,7 +14,6 @@ import {
   Sprout,
   Star,
   Trees,
-  Wrench,
   X,
 } from 'lucide-react'
 import './App.css'
@@ -87,7 +86,7 @@ const categories = [
   {
     title: 'Garden improvement',
     description: 'Practical upgrades for soil, drainage, borders, and existing outdoor areas.',
-    icon: Wrench,
+    icon: Sprout,
   },
 ]
 
