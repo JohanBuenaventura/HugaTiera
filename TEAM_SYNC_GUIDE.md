@@ -167,8 +167,8 @@ Get-Content -Raw database\seeds\zamboanga_demo_data.sql | c:\xampp\mysql\bin\mys
    npm --prefix frontend run lint
    npm --prefix frontend run build
    ```
-3. **Automated Backend Tests (against `hugatiera_db_migration_test` — 16 Suites / 83 Tests):**
-   - Run feature & core suites with `$env:DB_NAME="hugatiera_db_migration_test"` (`integration.test.js`, `avatarsServicesAdmin.test.js`, `registrationBasicInfo.test.js`, `inquiryPriceEstimator.test.js`, `schedulingAvailability.test.js`, `reservationPayments.test.js`, `cancellationReschedule.test.js`, `smartAiRecommendations.test.js`, `dualRoleAndClerk.test.js`, `paymentGateway.test.js`, `aiImagePreview.test.js`).
+3. **Automated Backend Tests (against `hugatiera_db_migration_test` — 17 Suites / 88 Tests):**
+   - Run feature & core suites with `$env:DB_NAME="hugatiera_db_migration_test"` (`integration.test.js`, `adminAnalyticsAndCrud.test.js`, `avatarsServicesAdmin.test.js`, `registrationBasicInfo.test.js`, `inquiryPriceEstimator.test.js`, `schedulingAvailability.test.js`, `reservationPayments.test.js`, `cancellationReschedule.test.js`, `smartAiRecommendations.test.js`, `dualRoleAndClerk.test.js`, `paymentGateway.test.js`, `aiImagePreview.test.js`).
    - Run Revision Track suites `r2`–`r6` **with `DB_NAME` unset** (`Remove-Item Env:DB_NAME -ErrorAction SilentlyContinue`), because they switch to `hugatiera_db_migration_test` automatically and assert `ORIGINAL_DB !== 'hugatiera_db_migration_test'`.
 
 ---
