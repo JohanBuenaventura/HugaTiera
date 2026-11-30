@@ -202,7 +202,22 @@ export default function AppSidebar() {
     target.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  const mobileNavLinks = links.slice(0, 4)
+  const mobileNavLinks = (() => {
+    const base = links.slice(0, 4)
+    if (user.role === 'client' || user.role === 'gardener') {
+      const messagesLink = links.find((item) => item.label === 'Messages')
+      if (messagesLink && !base.some((item) => item.label === 'Messages')) {
+        return [...base, messagesLink]
+      }
+    }
+    if (user.role === 'clerk') {
+      const notificationsLink = links.find((item) => item.label === 'Notifications')
+      if (notificationsLink && !base.some((item) => item.label === 'Notifications')) {
+        return [...base, notificationsLink]
+      }
+    }
+    return base
+  })()
 
   return (
     <>
