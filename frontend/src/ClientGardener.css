@@ -1402,6 +1402,91 @@
   accent-color: #244b36;
 }
 
+@media (max-width: 760px) {
+  .member-workspace .communication-content {
+    padding-top: 16px !important;
+  }
+
+  .member-workspace .communication-heading {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .member-workspace .communication-heading h1 {
+    margin-bottom: 4px;
+    font-size: 26px;
+  }
+
+  .member-workspace .communication-lead {
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+
+  .member-workspace .communication-heading .inline-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .member-workspace .communication-heading .inline-actions .button {
+    flex: 1 1 0;
+    width: auto !important;
+    min-height: 38px;
+    padding: 7px 10px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  .member-workspace .notification-panel {
+    padding: 14px;
+  }
+
+  .notif-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding-bottom: 10px;
+  }
+
+  .notif-filter-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+
+  .notif-filter-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .notif-filter-pill {
+    flex: 0 0 auto;
+    min-height: 34px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .notif-unread-toggle {
+    align-self: flex-start;
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+
+  .notif-groups {
+    gap: 12px;
+    margin-top: 12px;
+  }
+}
+
 .notif-groups {
   display: grid;
   gap: 18px;
