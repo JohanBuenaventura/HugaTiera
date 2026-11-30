@@ -1584,17 +1584,22 @@ tbody tr:first-child td:last-child { border-radius: 0 10px 10px 0; }
   .app-sidebar.is-collapsed {
     position: sticky;
     top: 0;
+    bottom: auto;
     z-index: 40;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
     width: 100%;
     min-height: auto;
     padding: 12px 16px;
     border-right: 0;
     border-bottom: 1px solid var(--line);
-    background: var(--ivory);
+    background: var(--soft-offwhite, var(--ivory));
   }
   .app-sidebar-topline {
     width: 100%;
-    margin: 0;
+    margin: 0 !important;
     justify-content: space-between;
   }
   .app-sidebar-toggle,
@@ -1605,19 +1610,38 @@ tbody tr:first-child td:last-child { border-radius: 0 10px 10px 0; }
     display: grid;
   }
   .app-sidebar-drawer {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: 71;
     display: none;
+    flex: none;
+    flex-direction: column;
+    align-items: stretch;
     width: 100%;
+    max-height: calc(100vh - 68px);
+    max-height: calc(100dvh - 68px);
     overflow-y: auto;
-    padding-top: 12px;
-    margin-top: 12px;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding: 12px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+    margin: 0;
     border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    border-radius: 0 0 14px 14px;
+    background: var(--soft-offwhite, var(--ivory));
+    box-shadow: 0 14px 28px rgba(24, 37, 29, 0.16);
   }
   .app-sidebar.is-mobile-open .app-sidebar-drawer {
     display: flex;
   }
   .app-sidebar-nav {
+    order: 0;
     flex: 0 0 auto;
+    width: 100%;
     flex-direction: column;
+    align-items: stretch;
     overflow: visible;
     padding-top: 0;
     padding-bottom: 6px;
@@ -2669,6 +2693,164 @@ tbody tr:first-child td:last-child { border-radius: 0 10px 10px 0; }
 @media (max-width: 1100px) {
   .admin-analytics-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Admin Upgraded Analytics KPIs & 6-Month Velocity Chart */
+.admin-analytics-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: 18px;
+}
+.admin-analytics-topbar h2 {
+  font-size: 22px;
+  line-height: 1.2;
+}
+.admin-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.admin-kpi-grid .stat-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+}
+.admin-kpi-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.stat-card.stat-card-primary .admin-kpi-sub {
+  color: rgba(247, 245, 236, 0.84);
+}
+.admin-trend-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.admin-trend-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.legend-dot.is-sage {
+  background: #84a98c;
+}
+.legend-dot.is-forest {
+  background: var(--forest);
+}
+.admin-trend-chart {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 24px;
+}
+.admin-trend-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.admin-trend-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 144px;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--line);
+}
+.admin-trend-bar {
+  position: relative;
+  flex: 0 1 26px;
+  min-width: 16px;
+  min-height: 6px;
+  border-radius: 6px 6px 2px 2px;
+  transition: height 0.25s ease, opacity 0.15s ease;
+}
+.admin-trend-bar.is-sage {
+  background: #84a98c;
+}
+.admin-trend-bar.is-forest {
+  background: var(--forest);
+}
+.admin-trend-bar span {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.admin-trend-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--forest);
+  white-space: nowrap;
+}
+.admin-trend-vol {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.admin-top-areas {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 960px) {
+  .admin-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .admin-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+  .admin-trend-chart {
+    gap: 8px;
+  }
+  .admin-trend-bars {
+    height: 116px;
+    gap: 4px;
+  }
+  .admin-trend-bar {
+    flex-basis: 18px;
+    min-width: 12px;
+  }
+  .admin-trend-label {
+    font-size: 11px;
+  }
+  .admin-trend-vol {
+    font-size: 10px;
+  }
+  .admin-activity-row {
+    flex-wrap: wrap;
+    gap: 8px;
   }
 }
 
