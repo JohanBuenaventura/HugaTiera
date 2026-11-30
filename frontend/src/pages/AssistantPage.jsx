@@ -319,63 +319,71 @@ export default function AssistantPage() {
       <AppSidebar />
       <section className="assistant-gemini-workspace" id="main-content" tabIndex={-1}>
         <header className="assistant-gemini-header">
-          <div className="assistant-gemini-brand">
-            <Link className="assistant-gemini-back" to={user ? '/dashboard' : '/'} aria-label={user ? 'Back to dashboard' : 'Back home'}>
-              <ArrowLeft size={18} />
-            </Link>
-            {activeTab === 'chat' && (
-              <button
-                type="button"
-                className="assistant-gemini-back"
-                onClick={() => setHistoryOpen((open) => !open)}
-                aria-label={historyOpen ? 'Hide chat list' : 'Show chat list'}
-                aria-expanded={historyOpen}
-                title={historyOpen ? 'Hide chat list' : 'Show chat list'}
-              >
-                <PanelLeft size={18} />
-              </button>
-            )}
-            <div className="assistant-gemini-title">
-              <Sparkles size={16} className="assistant-gemini-spark" aria-hidden="true" />
-              <strong>{activeTab === 'visual' ? 'Visual Garden Preview' : (activeChat?.title || 'Garden Assistant')}</strong>
-              <span>Zamboanga City</span>
+          <div className="assistant-gemini-toprow">
+            <div className="assistant-gemini-brand">
+              <Link className="assistant-gemini-back" to={user ? '/dashboard' : '/'} aria-label={user ? 'Back to dashboard' : 'Back home'}>
+                <ArrowLeft size={18} />
+              </Link>
+              {activeTab === 'chat' && (
+                <button
+                  type="button"
+                  className="assistant-gemini-back"
+                  onClick={() => setHistoryOpen((open) => !open)}
+                  aria-label={historyOpen ? 'Hide chat list' : 'Show chat list'}
+                  aria-expanded={historyOpen}
+                  title={historyOpen ? 'Hide chat list' : 'Show chat list'}
+                >
+                  <PanelLeft size={18} />
+                </button>
+              )}
+              <div className="assistant-gemini-title">
+                <Sparkles size={16} className="assistant-gemini-spark" aria-hidden="true" />
+                <strong>{activeTab === 'visual' ? 'Visual Preview' : (activeChat?.title || 'Garden Assistant')}</strong>
+                <span>Zamboanga City</span>
+              </div>
+            </div>
+            <div className="assistant-gemini-actions">
+              {activeTab === 'chat' && usage && (
+                <span className="assistant-gemini-quota" title="Hourly AI chat questions remaining">
+                  {usage.remaining}/{usage.limit} left
+                </span>
+              )}
+              {activeTab === 'visual' && usage?.imageQuota && (
+                <span className="assistant-gemini-quota" title="Daily AI photo previews remaining">
+                  {usage.imageQuota.remaining}/{usage.imageQuota.limit} left
+                </span>
+              )}
+              {activeTab === 'chat' && (
+                <button
+                  type="button"
+                  className="assistant-gemini-newchat"
+                  onClick={startNewChat}
+                  aria-label="Start new chat"
+                >
+                  <Plus size={15} /> <span className="assistant-newchat-label">New chat</span>
+                </button>
+              )}
             </div>
           </div>
-          <div className="assistant-gemini-actions">
-            <div className="assistant-mode-tabs" role="tablist" aria-label="AI assistant modes" style={{ margin: 0 }}>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'chat'}
-                className={`assistant-mode-tab${activeTab === 'chat' ? ' is-active' : ''}`}
-                onClick={() => setActiveTab('chat')}
-              >
-                <Sparkles size={14} /> Chat
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'visual'}
-                className={`assistant-mode-tab${activeTab === 'visual' ? ' is-active' : ''}`}
-                onClick={() => setActiveTab('visual')}
-              >
-                <Wand2 size={14} /> Visual Preview
-              </button>
-            </div>
-            {usage && (
-              <span className="assistant-gemini-quota" title="Hourly AI requests remaining">
-                {usage.remaining}/{usage.limit} left
-              </span>
-            )}
-            {activeTab === 'chat' && (
-              <button
-                type="button"
-                className="assistant-gemini-newchat"
-                onClick={startNewChat}
-              >
-                <Plus size={15} /> New chat
-              </button>
-            )}
+          <div className="assistant-mode-tabs assistant-gemini-mode-tabs" role="tablist" aria-label="AI assistant modes">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'chat'}
+              className={`assistant-mode-tab${activeTab === 'chat' ? ' is-active' : ''}`}
+              onClick={() => setActiveTab('chat')}
+            >
+              <Sparkles size={14} /> Chat
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'visual'}
+              className={`assistant-mode-tab${activeTab === 'visual' ? ' is-active' : ''}`}
+              onClick={() => setActiveTab('visual')}
+            >
+              <Wand2 size={14} /> Visual Preview
+            </button>
           </div>
         </header>
 
@@ -526,7 +534,7 @@ export default function AssistantPage() {
                     aria-label="Ask Garden Assistant"
                     required
                     maxLength="3000"
-                    rows="1"
+                    rows="2"
                     value={input}
                     onChange={(event) => setInput(event.target.value)}
                     onKeyDown={handleKeyDown}
