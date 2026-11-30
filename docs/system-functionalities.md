@@ -150,12 +150,13 @@ Gardeners can delegate day-to-day operational monitoring to trusted staff clerks
 
 - **No Public Self-Registration:** Clerks cannot self-register on `/register`; accounts are created by a Gardener (under **My Clerks**) or assigned by an Administrator, and Clerks sign in directly at `/login`.
 - **Strict Multi-Gardener Scoping (`assertAssignedGardener`):** Every `/api/clerk/gardeners/:gardenerId/*` endpoint verifies an active row in `clerk_gardener_assignments` and returns `403 NOT_ASSIGNED_TO_GARDENER` for any unassigned gardener. Unassigned clerks see an empty workspace (`0` gardeners).
-- **Assigned Clerk Operations Workspace (`/dashboard`):**
+- **Dark Forest Member Workspace (`/dashboard`, `/notifications`, `/profile`):**
+  - Styled to match the Client & Gardener Dark Forest sidebar and botanical workspace theme with a 5-tab mobile bottom navigation bar (`Overview`, `Schedule`, `Services`, `Payments`, `Notifications`).
   - **Schedule & Crew Capacity Management:** Update assigned gardeners' working days, working hours, `max_concurrent_jobs`, `crew_size`, and availability notes (`PUT /api/clerk/gardeners/:gardenerId/schedule`).
   - **Blocked Dates Management:** Add and delete unavailable date ranges (`POST` / `DELETE /api/clerk/gardeners/:gardenerId/unavailable-dates`).
   - **Service Listing Operations:** Create new service listings and toggle active/inactive status on behalf of assigned gardeners (`POST` / `PATCH /api/clerk/gardeners/:gardenerId/services`).
   - **Payment Proof Verification:** Review manual receipt uploads and online `gateway_provider` badges, and verify or reject pending manual payments (`PATCH /api/clerk/gardeners/:gardenerId/bookings/:bookingId/payments/:paymentId`).
-  - **Notifications (`/notifications`):** Receive in-app alerts (including online checkout confirmations and payment submissions for assigned gardeners) with sidebar unread badge.
+  - **Notifications (`/notifications`):** Receive in-app alerts (including online checkout confirmations and payment submissions for assigned gardeners) with sidebar and mobile bottom-bar unread badges.
 
 ---
 
@@ -163,24 +164,26 @@ Gardeners can delegate day-to-day operational monitoring to trusted staff clerks
 
 Administrators have a dedicated multi-tab governance workspace (and are intentionally blocked `403` from client/gardener-only routes like `/bookings` and `GET /api/inquiries`):
 
-- **Overview & Analytics Tabs (`GET /api/admin/summary`):**
-  - Live KPI cards: total users by role, pending gardener approvals, active services, `open / total` inquiries, `completed / total` bookings, and open moderation reports.
-  - Platform health meters and operational analytics breakdowns.
+- **Overview & Real-DB Analytics Tabs (`GET /api/admin/summary`, `GET /api/admin/analytics`):**
+  - **4 Executive KPI Cards:** Verified Payment Volume (PHP + pending volume / average booking value), Request → Booking Conversion Rate & Completion %, AI Requests (30d/7d + Cloudflare Visual Previews), and Avg Gardener Rating (+ 30d signups & open reports).
+  - **6-Month Velocity Bar Chart:** Monthly Inquiries vs. Bookings bars with verified PHP totals.
+  - **Breakdown Panels & CSV Export:** Conversion Funnel, AI Feature & Payment Channel Mix, Top Categories & Top Zamboanga City Areas, DB-backed Operational Breakdown table, live **Refresh metrics**, and **Export CSV report**.
 - **Approvals & Services Tab:**
   - **Pending Gardener Approval Queue (`GET /api/admin/gardeners/pending`, `PATCH /api/admin/gardeners/:userId/approval`):** Approve new gardeners (`is_approved = TRUE`) or request profile changes with feedback and automatic in-app notification.
-  - **Service Moderation (`GET /api/admin/services`, `PATCH /api/admin/services/:serviceId/status`):** Activate or deactivate any service listing across the platform.
-- **Categories & Pricing Tab:**
-  - **Service Categories (`GET` / `POST` / `PATCH /api/admin/categories`):** Create, edit, activate/deactivate gardening categories and configure baseline per-sq.m labor rates (`rate_per_sqm_min`, `rate_per_sqm_max`, `min_base_fee`).
-  - **Itemized Pricing Add-Ons (`GET` / `POST` / `PATCH /api/admin/pricing-addons`):** Manage configurable plant, material, equipment, and disposal add-on items used by the Client Price Estimator.
+  - **Service Categories CRUD (`GET` / `POST` / `PATCH` / `DELETE /api/admin/categories`):** Create, edit, activate/deactivate, or safely delete unused categories (`409 Conflict` when referenced).
+  - **Service Moderation & Full Edit/Delete (`GET` / `PATCH` / `DELETE /api/admin/services`):** Edit listing details (title, category, price, unit, area, workers, description), activate/deactivate, or delete unreferenced listings (`409` protected).
+- **Pricing Tab:**
+  - **Service Category Baseline Rates (`PATCH /api/admin/categories/:categoryId`):** Configure per-sq.m labor baseline rates (`rate_per_sqm_min`, `rate_per_sqm_max`, `min_base_fee`).
+  - **Itemized Pricing Add-Ons CRUD (`GET` / `POST` / `PATCH` / `DELETE /api/admin/pricing-addons`):** Create, edit, enable/disable, or delete unused plant, material, equipment, and disposal add-on items.
 - **Accounts & Clerk Assignments Tab:**
-  - **User Directory & CRUD (`PATCH` / `DELETE /api/admin/users/:userId`):** Edit user names, middle name, birthday, phone, role (`client`, `gardener`, `clerk`, `administrator`), dual-role flags, and active status.
-  - **Activation Toggle (`PATCH /api/admin/users/:userId/status`):** Immediately suspend or reactivate accounts (deactivated users lose access on their very next API call; self-deactivation/self-demotion/self-deletion are blocked).
-  - **Safe Account Deletion:** Deletes unreferenced users and cleans up avatars while returning `409 Conflict` for users referenced by inquiries/bookings (`ON DELETE RESTRICT`).
+  - **User Directory & Full CRUD (`POST` / `PATCH` / `DELETE /api/admin/users`):** Create new accounts (`client`, `gardener`, `clerk`, `administrator`) with matching profile rows, edit user details/roles/dual-role flags, suspend/reactivate accounts (live `users.is_active` enforcement), or safely delete unreferenced accounts (`409` protected; self-deactivation/demotion/deletion blocked).
   - **Global Clerk Assignments (`GET` / `POST` / `DELETE /api/admin/clerk-assignments`):** Inspect, assign, or unlink clerks across gardeners platform-wide.
-- **Activity Tab (`GET /api/admin/activity`):**
-  - Monitors all recent platform inquiries (including unassigned Case 1 `'Open General Request'` rows via `LEFT JOIN`) and bookings.
-- **Reports Tab (`GET /api/admin/reports`, `PATCH /api/admin/reports/:reportId`):**
-  - Reviews user-submitted reports concerning users, services, or messages and updates status (`open` → `reviewing` → `resolved` / `dismissed`) with resolution notes.
+- **Activity & Intervention Tab (`GET /api/admin/activity`, `PATCH /api/admin/inquiries/:inquiryId/cancel`, `PATCH /api/admin/bookings/:bookingId/cancel`):**
+  - Searchable feed of platform-wide inquiries (including unassigned Case 1 `'Open General Request'` rows via `LEFT JOIN`) and bookings.
+  - **Safe Administrative Force-Cancel:** Cancel active inquiries or bookings via an audit-reason modal (5–300 chars), recording `[Admin] ...` reason, blocking completed/cancelled/closed records (`409`), and notifying both Client and Gardener.
+- **Reports & Reviews Moderation Tab (`GET` / `PATCH` / `DELETE /api/admin/reports`, `GET` / `PATCH` / `DELETE /api/admin/reviews`):**
+  - Filter user reports by status (`All`, `Open`, `Reviewing`, `Resolved`, `Dismissed`), update status/resolution notes, or delete reports via confirmation modal.
+  - **Reviews Moderation:** List published/hidden client reviews, toggle public visibility (**Hide / Restore**), or permanently **Delete** abusive reviews.
 
 ---
 
@@ -207,7 +210,7 @@ Administrators have a dedicated multi-tab governance workspace (and are intentio
 - **In-App 1-to-1 Messaging (`/messages`, `/api/conversations`):** Role-scoped inbox (`client_id` in Client Mode, `gardener_id` in Gardener Mode so dual-role chats never bleed across workspaces), unread counters, auto-read tracking on thread open, and Case 1 anti-spam gating (gardeners can only message on a general request while holding an active `sent` or `accepted` offer).
 - **In-App Notifications (`/notifications`, `/api/notifications`):** Role-scoped notification feed and sidebar unread badges (isolating client-side vs. gardener-side inquiry, booking, conversation, profile, and review alerts), `All` / `Unread` filters, mode-scoped single-item and mark-all-read actions, and deep-link routing to inquiries, bookings, conversations, reviews, or profiles.
 - **User Reporting (`POST /api/profiles/reports`):** Any authenticated user can report abusive users, inaccurate services, or messages (with self-report prevention) for Administrator review.
-- **Responsive Design & Accessibility:** Consistent Three-Color Editorial Design System (`#244B36` Forest, `#F7F5EC` Ivory, `#D99A36` Amber), collapsible desktop sidebar + mobile navigation drawer, accessible modal dialogs, skeleton loaders, and print/PDF receipt styles.
+- **Responsive Design, Botanical UI & Accessibility:** Consistent Three-Color Editorial Design System (`#244B36` Forest, `#F7F5EC` Ivory, `#D99A36` Amber) enhanced with `botanical.css` and `BotanicalIllustrations.jsx`, collapsible desktop sidebar + full mobile drawer (including Sign-Out confirmation modal), 5-tab mobile bottom navigation bar (`Overview`, `Marketplace`, `Inquiries`, `Bookings`, `Messages` for Client; `Overview`, `Inquiries`, `Bookings`, `Schedule`, `Messages` for Gardener; `Overview`, `Schedule`, `Services`, `Payments`, `Notifications` for Clerk), compact mobile auth & notifications layouts, accessible `<Modal>` dialogs, skeleton loaders, and print/PDF receipt styles.
 - **Local Demo Seeding:**
   - `npm --prefix backend run seed:demo` (`backend/scripts/seedDemo.js`) for quick role-account seeding.
   - `database/seeds/zamboanga_demo_data.sql` for idempotent Zamboanga City showcase data (`6` approved gardeners across Canelar Moret, Pasonanca, Tetuan, Sta. Maria, Guiwan, and Putik; `12` services covering all `6` categories; `2` demo clients; `6` completed/paid/closed bookings with 4–5 star reviews; `3` open general requests; demo password `DemoPass123!`).
