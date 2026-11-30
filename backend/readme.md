@@ -59,7 +59,8 @@ PAYMONGO_SECRET_KEY=
 | `npm run test:r5` | Run Step R5 Case 1 general service request tests |
 | `npm run test:r6` | Run Step R6/R7 Gemini AI assistance, fallback, & rate-limit tests |
 
-Additional feature test suites in `backend/tests/` (run via `node --test --test-concurrency=1 ...` with `DB_NAME=hugatiera_db_migration_test` — `16` suites / `83` tests total):
+Additional feature test suites in `backend/tests/` (run via `node --test --test-concurrency=1 ...` with `DB_NAME=hugatiera_db_migration_test` — `17` suites / `88` tests total):
+- `adminAnalyticsAndCrud.test.js`
 - `aiImagePreview.test.js`
 - `avatarsServicesAdmin.test.js`
 - `registrationBasicInfo.test.js`
@@ -94,7 +95,7 @@ For full request/response schemas and authorization rules, see [docs/api-referen
 - `/api/conversations` — 1-to-1 conversations (with Case 1 active-offer gating) and messages (`conversation.routes.js`)
 - `/api/notifications` — In-app notification list and mark-read endpoints (`notification.routes.js`)
 - `/api/ai` — `GET /usage`, `GET /recommendations`, `POST /recommendations/summary`, `POST /garden-plan`, `POST /garden-plan/stream` (SSE), `POST /requirements` (with `suggestedAddons`), `POST /photo-analysis`, `POST /garden-image` (Cloudflare Workers AI photo editing) (`ai.routes.js`)
-- `/api/admin` — Platform summary metrics, user CRUD/role/delete, clerk assignments, pending gardener approvals, category & pricing-addon management, service moderation, activity monitor, and report resolution (`admin.routes.js`)
+- `/api/admin` — Platform summary metrics, real-DB analytics KPIs & 6-month trend (`GET /analytics`), full user CRUD (`POST`/`PATCH`/`DELETE`), clerk assignments, pending gardener approvals, category/pricing-addon/service edit & delete CRUD, activity monitor with safe force-cancellation, report status/delete, and reviews moderation (`admin.routes.js`)
 
 ---
 
@@ -147,6 +148,7 @@ backend/
 │   ├── notification.service.js
 │   └── paymentGateway.service.js
 ├── tests/
+│   ├── adminAnalyticsAndCrud.test.js
 │   ├── aiImagePreview.test.js
 │   ├── avatarsServicesAdmin.test.js
 │   ├── cancellationReschedule.test.js
