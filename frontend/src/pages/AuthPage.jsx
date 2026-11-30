@@ -42,10 +42,12 @@ function AuthLayout({ title, children, footer, wide = false, mode = 'login' }) {
           <span className="auth-visual-caption">Local gardens · thoughtful conversations</span>
         </aside>
         <div className={wide ? 'auth-panel auth-panel-register' : 'auth-panel'}>
-          <Link className="auth-mobile-brand brand" to="/"><span className="brand-mark"><Leaf size={19} /></span><span>Huga<span>Tiera</span></span></Link>
-          <Link className="back-link" to="/" style={{ marginBottom: '12px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            <ArrowLeft size={14} /> Back to home
-          </Link>
+          <div className="auth-panel-top">
+            <Link className="auth-mobile-brand brand" to="/"><span className="brand-mark"><Leaf size={19} /></span><span>Huga<span>Tiera</span></span></Link>
+            <Link className="back-link auth-back-home" to="/">
+              <ArrowLeft size={14} /> Back to home
+            </Link>
+          </div>
           <p className="eyebrow">Welcome to HugaTiera</p>
           <h1>{title}</h1>
           {children}
