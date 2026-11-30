@@ -1,6 +1,6 @@
 # HugaTiera – Folder Structure
 
-This document reflects the **actual current repository structure** of HugaTiera (verified November 28, 2026 on `mobile-res`).
+This document reflects the **actual current repository structure** of HugaTiera (verified November 30, 2026 on `merge/botanical-sync`).
 
 ```text
 HugaTiera/
@@ -55,6 +55,7 @@ HugaTiera/
 │   │   ├── smartMatching.js
 │   │   └── userProfile.js
 │   ├── tests/
+│   │   ├── adminAnalyticsAndCrud.test.js
 │   │   ├── aiImagePreview.test.js
 │   │   ├── avatarsServicesAdmin.test.js
 │   │   ├── cancellationReschedule.test.js
@@ -173,6 +174,7 @@ HugaTiera/
 │   │   ├── components/
 │   │   │   ├── AiAssistantWidget.jsx
 │   │   │   ├── AppSidebar.jsx
+│   │   │   ├── BotanicalIllustrations.jsx
 │   │   │   ├── ClerkDashboard.jsx
 │   │   │   ├── ErrorBoundary.jsx
 │   │   │   ├── GardenerClerksPanel.jsx
@@ -211,6 +213,8 @@ HugaTiera/
 │   │   │   ├── requestImages.js
 │   │   │   ├── reviews.js
 │   │   │   └── services.js
+│   │   ├── styles/
+│   │   │   └── botanical.css
 │   │   ├── utils/
 │   │   │   ├── currency.js
 │   │   │   └── zamboangaAddress.js
