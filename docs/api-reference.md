@@ -296,6 +296,8 @@ All endpoints in `/api/admin` require `requireAuth` and `requireRole('administra
 | Method | Path | Purpose |
 |---|---|---|
 | `GET` | `/api/admin/summary` | Returns platform `counts` and the `users` account list (including `phone`, `avatar_path`, `middle_name`, `date_of_birth`, dual-role flags). |
+| `GET` | `/api/admin/analytics` | Returns real database-wide KPI aggregations: user/signup metrics, inquiry-to-booking conversion & completion funnel, verified/pending PHP payment volume & channel mix, average booking value, 30d/7d AI usage by feature, review averages, open/resolved reports, top categories, top Zamboanga City areas, and a 6-month trend (`inquiries`, `bookings`, `verifiedVolumePhp`). |
+| `POST` | `/api/admin/users` | Creates a new `client`, `gardener`, `clerk`, or `administrator` account inside a transaction (`bcryptjs` hash + matching `client_profiles` / `gardener_profiles` row); returns `409` on duplicate email. |
 | `PATCH` | `/api/admin/users/:userId` | Edits a user's `firstName`, `middleName`, `lastName`, `phone`, `dateOfBirth`, `role` (`client` \| `gardener` \| `clerk` \| `administrator`), dual-role flags, and `isActive` inside a transaction (blocks self-demotion/self-deactivation). |
 | `PATCH` | `/api/admin/users/:userId/status` | Activates or deactivates a user account (`{ isActive: boolean }`). Rejects self-deactivation (`400`). |
 | `DELETE` | `/api/admin/users/:userId` | Deletes an unreferenced user account (`204`) + cleans up avatar; blocks self-deletion (`400`) and returns `409 Conflict` when referenced by inquiries/bookings (`ON DELETE RESTRICT`). |
@@ -307,11 +309,21 @@ All endpoints in `/api/admin` require `requireAuth` and `requireRole('administra
 | `GET` | `/api/admin/categories` | Lists all service categories (`active` and `inactive`) with per-sq.m baseline rates. |
 | `POST` | `/api/admin/categories` | Creates a new service category (`{ name, description, ratePerSqmMin, ratePerSqmMax, minBaseFee }`). |
 | `PATCH` | `/api/admin/categories/:categoryId` | Updates a category's name, description, baseline sq.m rates, or `isActive` status. |
+| `DELETE` | `/api/admin/categories/:categoryId` | Deletes an unused service category (`204`); returns `409 Conflict` when referenced by existing services or inquiries (`ON DELETE RESTRICT`). |
 | `GET` | `/api/admin/pricing-addons` | Lists all `pricing_addons` items (`plant`, `material`, `equipment`, `disposal`). |
 | `POST` | `/api/admin/pricing-addons` | Creates a configurable pricing add-on item. |
 | `PATCH` | `/api/admin/pricing-addons/:addonId` | Updates a pricing add-on's rates, unit, type, description, or active status. |
-| `GET` | `/api/admin/services` | Lists all gardener service listings across the platform for moderation. |
+| `DELETE` | `/api/admin/pricing-addons/:addonId` | Deletes an unused pricing add-on (`204`); returns `409 Conflict` if referenced by existing inquiries. |
+| `GET` | `/api/admin/services` | Lists all gardener service listings across the platform (including `category_id`, `description`, `indicative_price`, `price_unit`, `workers_required`) for moderation and editing. |
+| `PATCH` | `/api/admin/services/:serviceId` | Edits a marketplace service listing's title, description, category, indicative price, price unit, service area, workers required, and active flag. |
 | `PATCH` | `/api/admin/services/:serviceId/status` | Activates or deactivates a service listing (`{ isActive: boolean }`). |
+| `DELETE` | `/api/admin/services/:serviceId` | Deletes an unreferenced service listing (`204`) and removes its cover image; returns `409 Conflict` when referenced by existing inquiries or bookings. |
 | `GET` | `/api/admin/activity` | Returns recent platform-wide `inquiries` (including unassigned Case 1 general requests via `LEFT JOIN` with `'Open General Request'` label) and `bookings`. |
+| `PATCH` | `/api/admin/inquiries/:inquiryId/cancel` | Safe administrative force-cancellation of an active inquiry requiring an audit `reason` (5–300 chars); blocks already-confirmed/cancelled/closed inquiries (`409`) and notifies client and gardener. |
+| `PATCH` | `/api/admin/bookings/:bookingId/cancel` | Safe administrative force-cancellation of an active booking requiring an audit `reason` (5–300 chars); records `[Admin] ...` cancellation audit trail, blocks completed/cancelled/closed bookings (`409`), and notifies both parties. |
 | `GET` | `/api/admin/reports` | Lists user-submitted moderation reports. |
 | `PATCH` | `/api/admin/reports/:reportId` | Updates a report's `status` (`open`, `reviewing`, `resolved`, `dismissed`) and `resolutionNotes`. |
+| `DELETE` | `/api/admin/reports/:reportId` | Deletes a moderation report (`204`). |
+| `GET` | `/api/admin/reviews` | Lists published and hidden client reviews (`limit 100`) for moderation. |
+| `PATCH` | `/api/admin/reviews/:reviewId/visibility` | Hides or restores a review from public visibility (`{ isVisible: boolean }`). |
+| `DELETE` | `/api/admin/reviews/:reviewId` | Permanently deletes a client review (`204`). |
