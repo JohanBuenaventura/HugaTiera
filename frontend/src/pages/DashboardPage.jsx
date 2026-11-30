@@ -54,6 +54,11 @@ import { getRequestImageUrl } from '../services/requestImages'
 import AppSidebar from '../components/AppSidebar'
 import Modal from '../components/Modal'
 import { formatPHP } from '../utils/currency'
+import {
+  EmptyGardenIllustration,
+  GardenPlanningIllustration,
+  GardenerCareIllustration,
+} from '../components/BotanicalIllustrations'
 import ClerkDashboard from '../components/ClerkDashboard'
 import GardenerClerksPanel from '../components/GardenerClerksPanel'
 import GardenerScheduleCalendar from '../components/GardenerScheduleCalendar'
@@ -210,33 +215,80 @@ function ProfileForm({ role, profile, userId, onSaved }) {
   const computedAge = calculateAgeFromDob(form.dateOfBirth)
   const isUnderage = computedAge !== null && computedAge < MIN_REGISTRATION_AGE
 
+  const completenessChecks = role === 'gardener'
+    ? [
+      { label: 'photo', done: Boolean(form.avatarPath) },
+      { label: 'name', done: Boolean(form.firstName?.trim() && form.lastName?.trim()) },
+      { label: 'mobile number', done: Boolean(form.phone?.trim()) },
+      { label: 'business name', done: Boolean(form.businessName?.trim()) },
+      { label: 'service area', done: Boolean(form.serviceArea?.trim()) },
+      { label: 'bio', done: Boolean(form.description?.trim()) },
+    ]
+    : [
+      { label: 'photo', done: Boolean(form.avatarPath) },
+      { label: 'name', done: Boolean(form.firstName?.trim() && form.lastName?.trim()) },
+      { label: 'mobile number', done: Boolean(form.phone?.trim()) },
+      { label: 'address', done: Boolean(form.address?.trim() || addressParts.barangay?.trim()) },
+      { label: 'garden bio', done: Boolean(form.bio?.trim()) },
+    ]
+  const doneCount = completenessChecks.filter((c) => c.done).length
+  const completenessPct = Math.round((doneCount / completenessChecks.length) * 100)
+  const nextMissing = completenessChecks.find((c) => !c.done)
+
+  const profileTabs = role === 'gardener'
+    ? [
+      { id: 'basic', label: '1. Personal & Contact' },
+      { id: 'business', label: '2. Business & Bio' },
+      { id: 'schedule', label: '3. Work Schedule' },
+    ]
+    : [
+      { id: 'basic', label: '1. Personal & Contact' },
+      { id: 'address', label: '2. Address & Garden Notes' },
+    ]
+
+  function applyDayPreset(codes) {
+    setError('')
+    setForm({ ...form, workingDays: codes })
+  }
+
   return <form className="profile-form" onSubmit={submit}>
+    <div className="profile-completeness-card">
+      <div className="profile-completeness-top">
+        <div>
+          <strong>Profile completeness: {completenessPct}%</strong>
+          <small>
+            {nextMissing
+              ? `Tip: Add your ${nextMissing.label} to make your profile easier to trust.`
+              : 'Great job! Your profile is complete and ready.'}
+          </small>
+        </div>
+        <span className="inquiry-status status-accepted">{doneCount}/{completenessChecks.length} done</span>
+      </div>
+      <div className="analytics-bar-track" aria-hidden="true">
+        <div className="analytics-bar-fill" style={{ width: `${completenessPct}%` }} />
+      </div>
+    </div>
+
     {message && <TransientSuccess key={message} message={message} onDismiss={() => setMessage('')} />}
     {error && <div className="form-error" role="alert">{error}</div>}
-    {role === 'gardener' && (
-      <div className="profile-subtabs" role="tablist" aria-label="Profile sections">
+
+    <div className="profile-subtabs" role="tablist" aria-label="Profile sections">
+      {profileTabs.map((tab) => (
         <button
+          key={tab.id}
           type="button"
           role="tab"
-          aria-selected={profileSection === 'basic'}
-          className={`booking-filter-pill${profileSection === 'basic' ? ' is-active' : ''}`}
-          onClick={() => setProfileSection('basic')}
+          aria-selected={profileSection === tab.id}
+          className={`booking-filter-pill${profileSection === tab.id ? ' is-active' : ''}`}
+          onClick={() => setProfileSection(tab.id)}
         >
-          1. Personal info
+          {tab.label}
         </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={profileSection === 'business'}
-          className={`booking-filter-pill${profileSection === 'business' ? ' is-active' : ''}`}
-          onClick={() => setProfileSection('business')}
-        >
-          2. Business &amp; work schedule
-        </button>
-      </div>
-    )}
-    {(role !== 'gardener' || profileSection === 'basic') && (
-      <>
+      ))}
+    </div>
+
+    {profileSection === 'basic' && (
+      <div className="profile-section-card">
         <div className="avatar-upload-row">
           <div className="avatar-preview">
             {form.avatarPath ? (
@@ -286,35 +338,46 @@ function ProfileForm({ role, profile, userId, onSaved }) {
           </label>
         </div>
         <div className="form-row"><label>Mobile number<input type="tel" maxLength="30" placeholder="0917 123 4567" value={form.phone || ''} onChange={change('phone')} /></label><label>Email<input value={form.email || ''} disabled /><span className="field-note">Email cannot be changed here</span></label></div>
-      </>
+      </div>
     )}
-    {role === 'client' ? (
-      <>
-        <div className="auth-form-section">
-          <p className="auth-section-title">Address details</p>
+    {role === 'client' && profileSection === 'address' && (
+      <div className="profile-section-card">
+        <div className="auth-form-section" style={{ borderTop: 0, paddingTop: 0 }}>
+          <p className="auth-section-title">Home address in Zamboanga City</p>
           <StructuredAddressFields
             value={addressParts}
             onChange={handleAddressPartsChange}
             required={false}
           />
         </div>
-        <label>About you<textarea value={form.bio || ''} onChange={change('bio')} rows="4" /></label>
-      </>
-    ) : profileSection === 'business' ? (
-      <>
+        <label>
+          About your garden or yard <span className="label-note">(Optional)</span>
+          <textarea
+            value={form.bio || ''}
+            onChange={change('bio')}
+            rows="4"
+            placeholder="Share your yard size, favorite plants, or what kind of gardening help you usually need..."
+          />
+        </label>
+      </div>
+    )}
+    {role === 'gardener' && profileSection === 'business' && (
+      <div className="profile-section-card">
         <div className="form-row"><label>Business or display name<input placeholder="e.g. BuenHardino Lawn Care" value={form.businessName || ''} onChange={change('businessName')} /></label><label>Years of experience<input type="number" min="0" max="100" value={form.yearsOfExperience ?? ''} onChange={change('yearsOfExperience')} /></label></div>
-        <label>Service area <span className="label-note">(Where you work)</span><input required value={form.serviceArea || ''} onChange={change('serviceArea')} /></label>
+        <label>Service area <span className="label-note">(Barangays or areas you cover)</span><input required value={form.serviceArea || ''} onChange={change('serviceArea')} /></label>
         <label>About your gardening work<textarea placeholder="Tell homeowners what you specialize in..." value={form.description || ''} onChange={change('description')} rows="4" /></label>
-
-        <div className="schedule-settings-box">
-          <div className="schedule-preset-head">
-            <p className="auth-section-title" style={{ margin: 0 }}>Days &amp; hours you accept work</p>
-            <div className="inline-actions" style={{ gap: '6px' }}>
-              <button type="button" className="table-action" onClick={() => { setError(''); setForm({ ...form, workingDays: ['mon', 'tue', 'wed', 'thu', 'fri'] }) }}>Mon–Fri</button>
-              <button type="button" className="table-action" onClick={() => { setError(''); setForm({ ...form, workingDays: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'] }) }}>Mon–Sat</button>
-              <button type="button" className="table-action" onClick={() => { setError(''); setForm({ ...form, workingDays: WEEKDAY_OPTIONS.map((d) => d.code) }) }}>Every day</button>
-            </div>
+      </div>
+    )}
+    {role === 'gardener' && profileSection === 'schedule' && (
+      <div className="schedule-settings-box">
+        <div className="schedule-preset-head">
+          <p className="auth-section-title" style={{ margin: 0 }}>Days &amp; hours you accept work</p>
+          <div className="inline-actions" style={{ gap: '6px' }}>
+            <button type="button" className="table-action" onClick={() => applyDayPreset(['mon', 'tue', 'wed', 'thu', 'fri'])}>Mon–Fri</button>
+            <button type="button" className="table-action" onClick={() => applyDayPreset(['mon', 'tue', 'wed', 'thu', 'fri', 'sat'])}>Mon–Sat</button>
+            <button type="button" className="table-action" onClick={() => applyDayPreset(WEEKDAY_OPTIONS.map((d) => d.code))}>Every day</button>
           </div>
+        </div>
           <div className="weekday-toggle-grid" role="group" aria-label="Working days">
             {WEEKDAY_OPTIONS.map((day) => {
               const checked = parseWorkingDaysArray(form.workingDays).includes(day.code)
@@ -438,13 +501,22 @@ function ProfileForm({ role, profile, userId, onSaved }) {
             </div>
           </details>
         </div>
-      </>
-    ) : null}
-    <div className="inline-actions">
-      <button className="button" type="submit" disabled={saving || isUnderage}><Save size={16} />{saving ? 'Saving...' : 'Save profile'}</button>
+    )}
+    <div className="profile-save-bar">
+      <button className="button" type="submit" disabled={saving || isUnderage}><Save size={16} />{saving ? 'Saving...' : 'Save profile changes'}</button>
+      {role === 'client' && profileSection === 'basic' && (
+        <button className="button button-outline" type="button" onClick={() => setProfileSection('address')}>
+          Next: Address &amp; Garden Notes <ArrowRight size={15} />
+        </button>
+      )}
       {role === 'gardener' && profileSection === 'basic' && (
         <button className="button button-outline" type="button" onClick={() => setProfileSection('business')}>
-          Next: Business &amp; schedule <ArrowRight size={15} />
+          Next: Business &amp; Bio <ArrowRight size={15} />
+        </button>
+      )}
+      {role === 'gardener' && profileSection === 'business' && (
+        <button className="button button-outline" type="button" onClick={() => setProfileSection('schedule')}>
+          Next: Work Schedule <ArrowRight size={15} />
         </button>
       )}
     </div>
@@ -1431,8 +1503,10 @@ function ClientDiscoveryShowcase({ defaultLocation = 'Zamboanga City' }) {
         {loading ? (
           <p className="field-note">Finding top-rated and nearby gardening services...</p>
         ) : services.length === 0 ? (
-          <div className="empty-state">
-            No services match your active AI filters right now. Try turning off &ldquo;4.0★+ rated&rdquo; or &ldquo;Nearby only&rdquo;, or post an open general request with your garden photos.
+          <div className="botanical-empty-state">
+            <EmptyGardenIllustration />
+            <strong>No services match your active filters</strong>
+            <p>Try turning off &ldquo;4.0★+ rated&rdquo; or &ldquo;Nearby only&rdquo;, or post an open general request with your garden photos.</p>
           </div>
         ) : (
           <div className="marketplace-card-grid dashboard-service-grid">
@@ -1797,8 +1871,10 @@ function GardenerOpportunityShowcase({ isApproved, defaultArea = 'Zamboanga City
         ) : loading ? (
           <p className="field-note">Scanning open client requests near your service area...</p>
         ) : openRequests.length === 0 ? (
-          <div className="empty-state">
-            No open general client requests match your current filter. Try turning off &ldquo;Nearby only&rdquo; or clearing the area filter.
+          <div className="botanical-empty-state">
+            <EmptyGardenIllustration />
+            <strong>No open requests match right now</strong>
+            <p>Try turning off &ldquo;Nearby only&rdquo; or clearing the area filter.</p>
           </div>
         ) : (
           <div className="marketplace-card-grid dashboard-service-grid">
@@ -2128,6 +2204,7 @@ function OnboardingGuide({ role, form, counts }) {
 function UserDashboard({ user, profileData, loading = false, onSaved, activeTab }) {
   const { switchRole, enableDualRole } = useAuth()
   const [roleBusy, setRoleBusy] = useState(false)
+  const [switchingTargetRole, setSwitchingTargetRole] = useState('')
   const [roleNotice, setRoleNotice] = useState('')
   const [roleError, setRoleError] = useState('')
   const role = user.role
@@ -2145,15 +2222,19 @@ function UserDashboard({ user, profileData, loading = false, onSaved, activeTab 
 
   async function handleQuickSwitchRole() {
     if (!user.isDualRole || roleBusy) return
-    setRoleBusy(true); setRoleError(''); setRoleNotice('')
+    const nextRole = role === 'client' ? 'gardener' : 'client'
+    setRoleBusy(true); setSwitchingTargetRole(nextRole); setRoleError(''); setRoleNotice('')
     try {
-      const nextRole = role === 'client' ? 'gardener' : 'client'
-      await switchRole(nextRole)
+      await Promise.all([
+        switchRole(nextRole),
+        new Promise((resolve) => setTimeout(resolve, 480)),
+      ])
       setRoleNotice(`Switched workspace to ${nextRole === 'gardener' ? 'Gardener' : 'Client'} Mode.`)
     } catch (err) {
       setRoleError(err.message)
     } finally {
       setRoleBusy(false)
+      setSwitchingTargetRole('')
     }
   }
 
@@ -2179,6 +2260,22 @@ function UserDashboard({ user, profileData, loading = false, onSaved, activeTab 
     <main className="dashboard-page member-workspace" data-workspace={role}>
       <AppSidebar />
       <section className="container dashboard-content">
+        {switchingTargetRole && (
+          <div className="workspace-switch-overlay" role="status" aria-live="polite">
+            <div className="workspace-switch-card">
+              <div className="auth-login-badge" aria-hidden="true">
+                <ArrowLeftRight size={24} />
+              </div>
+              <h2>
+                Switching to {switchingTargetRole === 'gardener' ? 'Gardener' : 'Client'} Mode
+              </h2>
+              <p className="muted">Updating your HugaTiera workspace...</p>
+              <div className="auth-login-progress" aria-hidden="true">
+                <span />
+              </div>
+            </div>
+          </div>
+        )}
         <div className="dashboard-hero-row">
           <div>
             <h1>{isProfileView ? 'Profile & settings.' : activeTab === 'calendar' ? 'Schedule.' : activeTab === 'services' ? 'My services.' : activeTab === 'portfolio' ? 'Portfolio.' : activeTab === 'clerks' ? 'My Staff.' : `Welcome, ${user.firstName}.`}</h1>
@@ -2217,6 +2314,77 @@ function UserDashboard({ user, profileData, loading = false, onSaved, activeTab 
         </div>
         {roleError && <div className="form-error" role="alert" style={{ marginBottom: '12px' }}>{roleError}</div>}
         {roleNotice && <TransientSuccess key={roleNotice} message={roleNotice} onDismiss={() => setRoleNotice('')} style={{ marginBottom: '12px' }} />}
+
+        {activeTab === 'overview' && !loading && (
+          <>
+            <div className="botanical-hero-banner">
+              <div>
+                <p className="eyebrow">Zamboanga City · {roleLabel} Workspace</p>
+                <h2>{role === 'gardener' ? 'Grow your local gardening business.' : 'Your garden companion is ready.'}</h2>
+                <p>
+                  {role === 'gardener'
+                    ? 'Review open client leads, manage your working schedule, and confirm mutual service agreements.'
+                    : 'Compare offers from verified local gardeners, get AI garden ideas, and track every booking.'}
+                </p>
+                <div className="botanical-hero-meta">
+                  <div className="botanical-hero-meta-item">
+                    <strong>{counts.inquiries ?? 0}</strong>
+                    <span>Requests</span>
+                  </div>
+                  <div className="botanical-hero-meta-item">
+                    <strong>{counts.bookings ?? 0}</strong>
+                    <span>Bookings</span>
+                  </div>
+                  <div className="botanical-hero-meta-item">
+                    <strong>{role === 'gardener' ? (counts.services ?? 0) : (counts.unread_notifications ?? 0)}</strong>
+                    <span>{role === 'gardener' ? 'Services' : 'Alerts'}</span>
+                  </div>
+                </div>
+              </div>
+              <div className="botanical-hero-art">
+                {role === 'gardener' ? <GardenerCareIllustration /> : <GardenPlanningIllustration />}
+              </div>
+            </div>
+
+            <div className="botanical-feature-tiles">
+              {role === 'client' ? (
+                <>
+                  <Link className="botanical-tile is-sage" to="/services">
+                    <div className="botanical-tile-copy">
+                      <strong>Browse Gardeners</strong>
+                      <span>Find verified services in Zamboanga City</span>
+                    </div>
+                    <span className="botanical-tile-icon"><Leaf size={22} /></span>
+                  </Link>
+                  <Link className="botanical-tile is-orange" to="/assistant">
+                    <div className="botanical-tile-copy">
+                      <strong>AI Garden Assistant</strong>
+                      <span>Plan layouts, plants &amp; care tips</span>
+                    </div>
+                    <span className="botanical-tile-icon"><Sparkles size={22} /></span>
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link className="botanical-tile is-sage" to="/inquiries?tab=open">
+                    <div className="botanical-tile-copy">
+                      <strong>Open Client Requests</strong>
+                      <span>Send offers on nearby garden leads</span>
+                    </div>
+                    <span className="botanical-tile-icon"><Briefcase size={22} /></span>
+                  </Link>
+                  <Link className="botanical-tile is-orange" to="/dashboard?tab=services">
+                    <div className="botanical-tile-copy">
+                      <strong>Manage My Services</strong>
+                      <span>Update listings, pricing &amp; portfolio</span>
+                    </div>
+                    <span className="botanical-tile-icon"><Leaf size={22} /></span>
+                  </Link>
+                </>
+              )}
+            </div>
+          </>
+        )}
 
         {loading && (isProfileView || activeTab === 'overview') ? (
           <div className="dashboard-panel skeleton-stack" aria-busy="true" role="status" aria-label="Loading dashboard details">
@@ -2704,6 +2872,16 @@ function AdminDashboard({ summary, summaryLoading = false, onStatusChange, onUse
           </div>
         ) : (
           <>
+            <div className="botanical-hero-banner">
+              <div>
+                <p className="eyebrow">Platform Stewardship · Zamboanga City</p>
+                <h2>Keep the HugaTiera marketplace flourishing.</h2>
+                <p>Review pending gardener profiles, monitor inquiries and bookings, and keep community reports resolved.</p>
+              </div>
+              <div className="botanical-hero-art">
+                <GardenPlanningIllustration />
+              </div>
+            </div>
             <div className="stat-grid admin-stats">
               {[
                 ['Clients', counts.clients],

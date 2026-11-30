@@ -1,15 +1,44 @@
-import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, Download, ExternalLink, ImagePlus, Sparkles, Wand2 } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  Download,
+  ExternalLink,
+  ImagePlus,
+  Leaf,
+  MessageSquare,
+  PanelLeft,
+  Plus,
+  Send,
+  Sparkles,
+  Sprout,
+  Sun,
+  Trash2,
+  Wand2,
+} from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { fetchAiUsage, requestGardenImagePreview, requestGardenPlanStream } from '../services/ai'
 import { getRequestImageUrl } from '../services/requestImages'
 import AppSidebar from '../components/AppSidebar'
+import { GardenPlanningIllustration } from '../components/BotanicalIllustrations'
 
 const promptExamples = [
-  'I have a small sunny balcony in Zamboanga City. What low-maintenance plants could work?',
-  'Suggest a simple tropical garden layout for a small front yard.',
-  'How can I maintain herbs in containers during the rainy season?',
+  {
+    title: 'Sunny balcony plants',
+    prompt: 'I have a small sunny balcony in Zamboanga City. What low-maintenance plants could work?',
+    Icon: Sun,
+  },
+  {
+    title: 'Front yard tropical layout',
+    prompt: 'Suggest a simple tropical garden layout for a small front yard.',
+    Icon: Leaf,
+  },
+  {
+    title: 'Rainy-season herb care',
+    prompt: 'How can I maintain herbs in containers during the rainy season?',
+    Icon: Sprout,
+  },
 ]
 
 const visualEditExamples = [
@@ -88,16 +117,45 @@ function renderFormattedPlan(rawText) {
   return blocks
 }
 
+function getStorageKey(userId) {
+  return `hugatiera.assistant.chats.${userId || 'guest'}`
+}
+
+function loadSavedChats(userId) {
+  try {
+    const raw = localStorage.getItem(getStorageKey(userId))
+    const parsed = raw ? JSON.parse(raw) : []
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
+function saveChats(userId, chats) {
+  try {
+    localStorage.setItem(getStorageKey(userId), JSON.stringify(chats.slice(0, 20)))
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export default function AssistantPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState('chat')
   const [input, setInput] = useState('')
-  const [answer, setAnswer] = useState('')
-  const [disclaimer, setDisclaimer] = useState('')
+  const [chats, setChats] = useState(() => loadSavedChats(user?.id))
+  const [activeChatId, setActiveChatId] = useState(() => loadSavedChats(user?.id)[0]?.id || null)
+  const [historyOpen, setHistoryOpen] = useState(() => (typeof window !== 'undefined' ? window.innerWidth > 960 : true))
   const [usage, setUsage] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [streamingText, setStreamingText] = useState('')
+  const threadEndRef = useRef(null)
+  const nextIdRef = useRef(0)
+
+  const activeChat = chats.find((c) => c.id === activeChatId) || null
+  const messages = activeChat?.messages || []
 
   // Visual Garden Preview (photo editing) state
   const [visualFile, setVisualFile] = useState(null)
@@ -118,19 +176,83 @@ export default function AssistantPage() {
     return () => URL.revokeObjectURL(visualLocalPreview)
   }, [visualLocalPreview])
 
-  async function submit(event) {
-    event.preventDefault()
-    setLoading(true); setError(''); setAnswer(''); setDisclaimer('')
+  useEffect(() => {
+    if (activeTab === 'chat') {
+      threadEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    }
+  }, [messages.length, loading, streamingText, activeChatId, activeTab])
+
+  function updateChats(updater) {
+    setChats((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater
+      saveChats(user?.id, next)
+      return next
+    })
+  }
+
+  function startNewChat() {
+    setActiveChatId(null)
+    setError('')
+    setInput('')
+    setStreamingText('')
+    setActiveTab('chat')
+  }
+
+  function deleteChat(chatId, event) {
+    event.stopPropagation()
+    updateChats((prev) => {
+      const next = prev.filter((c) => c.id !== chatId)
+      if (activeChatId === chatId) {
+        setActiveChatId(next[0]?.id || null)
+      }
+      return next
+    })
+  }
+
+  async function sendPrompt(rawText) {
+    const prompt = rawText.trim()
+    if (!prompt || loading) return
+    setLoading(true)
+    setError('')
+    setInput('')
+    setStreamingText('')
+    nextIdRef.current += 1
+    const userMsg = { id: `u-${nextIdRef.current}`, role: 'user', text: prompt }
+
+    let targetChatId = activeChatId
+    if (!targetChatId) {
+      nextIdRef.current += 1
+      targetChatId = `chat-${nextIdRef.current}-${prompt.slice(0, 12)}`
+      const title = prompt.length > 36 ? `${prompt.slice(0, 36)}…` : prompt
+      const newChat = { id: targetChatId, title, messages: [userMsg] }
+      setActiveChatId(targetChatId)
+      updateChats((prev) => [newChat, ...prev])
+    } else {
+      updateChats((prev) => prev.map((c) => (
+        c.id === targetChatId ? { ...c, messages: [...c.messages, userMsg] } : c
+      )))
+    }
+
     try {
-      const result = await requestGardenPlanStream(input, {
+      const result = await requestGardenPlanStream(prompt, {
         onChunk: (_piece, fullSoFar) => {
-          setAnswer(fullSoFar)
+          setStreamingText(fullSoFar)
         },
       })
-      if (result?.answer) setAnswer(result.answer)
-      setDisclaimer(result?.disclaimer || '')
+      nextIdRef.current += 1
+      const aiMsg = {
+        id: `a-${nextIdRef.current}`,
+        role: 'assistant',
+        text: result?.answer || '',
+        disclaimer: result?.disclaimer || '',
+      }
+      setStreamingText('')
+      updateChats((prev) => prev.map((c) => (
+        c.id === targetChatId ? { ...c, messages: [...c.messages, aiMsg] } : c
+      )))
       fetchAiUsage().then(setUsage).catch(() => {})
     } catch (requestError) {
+      setStreamingText('')
       setError(requestError.message)
       fetchAiUsage().then(setUsage).catch(() => {})
     } finally {
@@ -180,250 +302,401 @@ export default function AssistantPage() {
     })
   }
 
+  function submit(event) {
+    event.preventDefault()
+    sendPrompt(input)
+  }
+
+  function handleKeyDown(event) {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault()
+      sendPrompt(input)
+    }
+  }
+
   return (
     <main className={`marketplace-page protected-page${['client', 'gardener'].includes(user?.role) ? ' member-workspace' : ''}`} data-workspace={user?.role}>
       <AppSidebar />
-      <section className="container assistant-page-content">
-        <Link className="back-link" to={user ? '/dashboard' : '/'}>
-          <ArrowLeft size={15} /> {user ? 'Back to dashboard' : 'Back home'}
-        </Link>
-        <div className="assistant-page-heading">
-          <span className="assistant-icon"><Sparkles size={25} /></span>
-          <div>
-            <h1>Turn a garden idea into a practical starting point.</h1>
-          </div>
-        </div>
-        <p className="assistant-page-intro">
-          Ask for Zamboanga City plant &amp; layout advice, or upload a real photo of your yard to preview visual changes before messaging a local gardener.
-        </p>
-        <div className="assistant-mode-tabs" role="tablist" aria-label="AI assistant modes">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'chat'}
-            className={`assistant-mode-tab${activeTab === 'chat' ? ' is-active' : ''}`}
-            onClick={() => setActiveTab('chat')}
-          >
-            <Sparkles size={15} /> Garden Ideas (Chat)
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'visual'}
-            className={`assistant-mode-tab${activeTab === 'visual' ? ' is-active' : ''}`}
-            onClick={() => setActiveTab('visual')}
-          >
-            <Wand2 size={15} /> Visual Garden Preview
-          </button>
-        </div>
-
-        {activeTab === 'chat' && (
-          <>
-            {usage && (
-              <p className="form-note" style={{ marginBottom: '12px' }}>
-                You have <strong>{usage.remaining}</strong> of <strong>{usage.limit}</strong> AI questions remaining this hour.
-              </p>
+      <section className="assistant-gemini-workspace" id="main-content" tabIndex={-1}>
+        <header className="assistant-gemini-header">
+          <div className="assistant-gemini-brand">
+            <Link className="assistant-gemini-back" to={user ? '/dashboard' : '/'} aria-label={user ? 'Back to dashboard' : 'Back home'}>
+              <ArrowLeft size={18} />
+            </Link>
+            {activeTab === 'chat' && (
+              <button
+                type="button"
+                className="assistant-gemini-back"
+                onClick={() => setHistoryOpen((open) => !open)}
+                aria-label={historyOpen ? 'Hide chat list' : 'Show chat list'}
+                aria-expanded={historyOpen}
+                title={historyOpen ? 'Hide chat list' : 'Show chat list'}
+              >
+                <PanelLeft size={18} />
+              </button>
             )}
-            <div className="assistant-layout">
-              <form className="dashboard-panel profile-form assistant-form" onSubmit={submit}>
-                <label htmlFor="garden-request">
-                  What would you like help with?
+            <div className="assistant-gemini-title">
+              <Sparkles size={16} className="assistant-gemini-spark" aria-hidden="true" />
+              <strong>{activeTab === 'visual' ? 'Visual Garden Preview' : (activeChat?.title || 'Garden Assistant')}</strong>
+              <span>Zamboanga City</span>
+            </div>
+          </div>
+          <div className="assistant-gemini-actions">
+            <div className="assistant-mode-tabs" role="tablist" aria-label="AI assistant modes" style={{ margin: 0 }}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'chat'}
+                className={`assistant-mode-tab${activeTab === 'chat' ? ' is-active' : ''}`}
+                onClick={() => setActiveTab('chat')}
+              >
+                <Sparkles size={14} /> Chat
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'visual'}
+                className={`assistant-mode-tab${activeTab === 'visual' ? ' is-active' : ''}`}
+                onClick={() => setActiveTab('visual')}
+              >
+                <Wand2 size={14} /> Visual Preview
+              </button>
+            </div>
+            {usage && (
+              <span className="assistant-gemini-quota" title="Hourly AI requests remaining">
+                {usage.remaining}/{usage.limit} left
+              </span>
+            )}
+            {activeTab === 'chat' && (
+              <button
+                type="button"
+                className="assistant-gemini-newchat"
+                onClick={startNewChat}
+              >
+                <Plus size={15} /> New chat
+              </button>
+            )}
+          </div>
+        </header>
+
+        {activeTab === 'chat' ? (
+          <div className="assistant-gemini-body">
+            {historyOpen && (
+              <aside className="assistant-gemini-history" aria-label="Previous garden chats">
+                <div className="assistant-history-head">
+                  <span>Your chats</span>
+                  <button type="button" className="assistant-history-add" onClick={startNewChat} aria-label="Start new chat" title="New chat">
+                    <Plus size={14} />
+                  </button>
+                </div>
+                {chats.length === 0 ? (
+                  <p className="assistant-history-empty">No saved chats yet. Ask a question to start your first one.</p>
+                ) : (
+                  <ul className="assistant-history-list">
+                    {chats.map((chat) => {
+                      const isActive = chat.id === activeChatId
+                      return (
+                        <li key={chat.id}>
+                          <div
+                            className={`assistant-history-item${isActive ? ' is-active' : ''}`}
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => { setActiveChatId(chat.id); setError('') }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault()
+                                setActiveChatId(chat.id)
+                                setError('')
+                              }
+                            }}
+                          >
+                            <MessageSquare size={14} className="assistant-history-icon" aria-hidden="true" />
+                            <span className="assistant-history-title">{chat.title}</span>
+                            <button
+                              type="button"
+                              className="assistant-history-del"
+                              aria-label={`Delete chat ${chat.title}`}
+                              onClick={(e) => deleteChat(chat.id, e)}
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </aside>
+            )}
+
+            <div className="assistant-gemini-main">
+              <div className="assistant-gemini-scroll" role="log" aria-live="polite">
+                <div className="assistant-gemini-column">
+                  {messages.length === 0 ? (
+                    <div className="assistant-gemini-welcome">
+                      <div className="assistant-gemini-art">
+                        <GardenPlanningIllustration />
+                      </div>
+                      <strong>Hi, how can I help you today?</strong>
+                      <p className="assistant-gemini-greeting">
+                        Hi {user?.firstName || 'there'},
+                      </p>
+                      <h1>Where should we start your garden?</h1>
+                      <div className="assistant-gemini-prompts">
+                        {promptExamples.map(({ title, prompt, Icon }) => (
+                          <button
+                            type="button"
+                            key={title}
+                            className="assistant-gemini-prompt-card"
+                            onClick={() => sendPrompt(prompt)}
+                          >
+                            <span className="assistant-gemini-prompt-icon" aria-hidden="true">
+                              <Icon size={16} />
+                            </span>
+                            <strong>{title}</strong>
+                            <span>{prompt}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="assistant-gemini-messages">
+                      {messages.map((msg) => (
+                        <div key={msg.id} className={`assistant-gemini-turn assistant-gemini-turn--${msg.role}`}>
+                          {msg.role === 'user' ? (
+                            <div className="assistant-gemini-user-pill">{msg.text}</div>
+                          ) : (
+                            <div className="assistant-gemini-reply">
+                              <div className="assistant-gemini-avatar" aria-hidden="true">
+                                <Sparkles size={15} />
+                              </div>
+                              <div className="assistant-gemini-reply-body">
+                                <div className="assistant-bubble-text assistant-answer-formatted">
+                                  {renderFormattedPlan(msg.text)}
+                                </div>
+                                {msg.disclaimer && (
+                                  <p className="assistant-bubble-disclaimer">{msg.disclaimer}</p>
+                                )}
+                                {user?.role === 'client' && (
+                                  <div className="inline-actions" style={{ marginTop: '12px' }}>
+                                    <Link className="button button-sm" to="/inquiries/new?type=general">
+                                      Post as service request <ArrowRight size={14} />
+                                    </Link>
+                                    <Link className="button button-outline button-sm" to="/services">
+                                      Browse gardeners
+                                    </Link>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {loading && (
+                    <div className="assistant-gemini-reply" aria-label="AI is responding">
+                      <div className="assistant-gemini-avatar" aria-hidden="true">
+                        <Sparkles size={15} />
+                      </div>
+                      <div className="assistant-gemini-reply-body">
+                        {streamingText ? (
+                          <div className="assistant-bubble-text assistant-answer-formatted">
+                            {renderFormattedPlan(streamingText)}
+                          </div>
+                        ) : (
+                          <div className="assistant-typing-dots">
+                            <span /><span /><span />
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {error && <div className="form-error" role="alert" style={{ marginTop: '12px' }}>{error}</div>}
+                  <div ref={threadEndRef} />
+                </div>
+              </div>
+
+              <div className="assistant-gemini-composer-dock">
+                <form className="assistant-gemini-composer" onSubmit={submit}>
                   <textarea
                     id="garden-request"
+                    aria-label="Ask Garden Assistant"
                     required
                     maxLength="3000"
-                    rows="9"
+                    rows="1"
                     value={input}
                     onChange={(event) => setInput(event.target.value)}
-                    placeholder="Example: I have a shaded 3m x 4m home garden and want a low-maintenance tropical style."
+                    onKeyDown={handleKeyDown}
+                    placeholder="Ask about plants, yard layouts, or care tips..."
                   />
-                </label>
-                <small className="field-note">{input.length}/3000 characters</small>
-                {error && <div className="form-error" role="alert">{error}</div>}
-                <button className="button" type="submit" disabled={loading}>
-                  {loading ? 'Thinking...' : 'Get garden ideas'}
-                </button>
-                <p className="assistant-disclaimer">
-                  Suggestions are informational and should be checked with a qualified local gardening professional.
-                </p>
-              </form>
-              <aside className="assistant-examples dashboard-panel">
-                <h2>Tap an example to try</h2>
-                {promptExamples.map((example) => (
-                  <button type="button" key={example} onClick={() => setInput(example)}>{example}</button>
-                ))}
-              </aside>
-            </div>
-            {answer && (
-              <article className="dashboard-panel assistant-answer">
-                <p className="eyebrow">Your garden plan</p>
-                <div className="assistant-answer-text assistant-answer-formatted">
-                  {renderFormattedPlan(answer)}
-                </div>
-                <p className="assistant-disclaimer">{disclaimer}</p>
-                {user?.role === 'client' && (
-                  <div className="inline-actions" style={{ marginTop: '14px' }}>
-                    <Link className="button button-sm" to="/inquiries/new?type=general">
-                      Post this as a service request <ArrowRight size={15} />
-                    </Link>
-                    <Link className="button button-outline button-sm" to="/services">
-                      Browse local gardeners
-                    </Link>
-                  </div>
-                )}
-              </article>
-            )}
-          </>
-        )}
-
-        {activeTab === 'visual' && (
-          <>
-            {usage && !usage.imageGenerationEnabled ? (
-              <div className="dashboard-panel" role="status">
-                <p className="eyebrow">Visual Garden Preview</p>
-                <h2>AI photo previews are currently turned off.</h2>
-                <p className="field-note">
-                  To enable free Cloudflare Workers AI photo editing on your local setup, set <code>AI_IMAGE_GEN_ENABLED=true</code> along with <code>CF_ACCOUNT_ID</code> and <code>CF_API_TOKEN</code> in <code>backend/.env</code> and restart the backend server.
+                  <button
+                    className="assistant-gemini-send"
+                    type="submit"
+                    disabled={loading || !input.trim()}
+                    aria-label="Send message"
+                  >
+                    <Send size={16} />
+                  </button>
+                </form>
+                <p className="assistant-gemini-footnote">
+                  Garden Assistant gives informational suggestions · {input.length}/3000
                 </p>
               </div>
-            ) : (
-              <>
-                {usage?.imageQuota && (
-                  <p className="form-note" style={{ marginBottom: '12px' }}>
-                    You have <strong>{usage.imageQuota.remaining}</strong> of <strong>{usage.imageQuota.limit}</strong> AI photo previews remaining in the last 24 hours.
+            </div>
+          </div>
+        ) : (
+          <div className="assistant-gemini-scroll" style={{ padding: '24px clamp(16px, 3vw, 36px) 56px' }}>
+            <div style={{ maxWidth: '1040px', margin: '0 auto' }}>
+              {usage && !usage.imageGenerationEnabled ? (
+                <div className="dashboard-panel" role="status">
+                  <p className="eyebrow">Visual Garden Preview</p>
+                  <h2>AI photo previews are currently turned off.</h2>
+                  <p className="field-note">
+                    To enable free Cloudflare Workers AI photo editing on your local setup, set <code>AI_IMAGE_GEN_ENABLED=true</code> along with <code>CF_ACCOUNT_ID</code> and <code>CF_API_TOKEN</code> in <code>backend/.env</code> and restart the backend server.
                   </p>
-                )}
-                <div className="assistant-layout">
-                  <form className="dashboard-panel profile-form assistant-form" onSubmit={submitVisualPreview}>
-                    <label htmlFor="visual-photo-input" className="visual-upload-label">
-                      1. Upload a photo of your yard or garden (JPEG, PNG, or WebP, max 5 MB)
-                      <input
-                        id="visual-photo-input"
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        disabled={visualLoading}
-                        onChange={(e) => {
-                          const picked = e.target.files?.[0] || null
-                          setVisualFile(picked)
-                          setVisualUploadedOriginalId(null)
-                          setVisualResult(null)
-                          setVisualError('')
-                        }}
-                      />
-                    </label>
-                    {visualLocalPreview && (
-                      <div className="visual-selected-preview">
-                        <img src={visualLocalPreview} alt="Selected yard preview" />
-                        <span className="field-note">
-                          <ImagePlus size={14} /> Ready to edit: <strong>{visualFile?.name}</strong>
-                        </span>
-                      </div>
-                    )}
-                    <label htmlFor="visual-edit-instructions">
-                      2. Describe what to remove, clean, change, or add
-                      <textarea
-                        id="visual-edit-instructions"
-                        required
-                        maxLength="1000"
-                        rows="5"
-                        value={visualInstructions}
-                        onChange={(event) => setVisualInstructions(event.target.value)}
-                        placeholder="Example: Remove the yellowish dry grass and loose pebbles, trim the lawn cleanly, and add flowering bougainvillea plants along the fence."
-                      />
-                    </label>
-                    <small className="field-note">{visualInstructions.length}/1000 characters · Gardening &amp; yard changes only</small>
-                    {visualError && <div className="form-error" role="alert">{visualError}</div>}
-                    <button
-                      className="button"
-                      type="submit"
-                      disabled={visualLoading || (usage?.imageQuota && usage.imageQuota.remaining <= 0)}
-                    >
-                      <Wand2 size={15} /> {visualLoading ? 'Generating preview (~6–10s)...' : 'Generate visual preview'}
-                    </button>
-                    <p className="assistant-disclaimer">
-                      AI edits are visual concept previews only. Your original untouched photo is always preserved for accurate gardener quotes.
-                    </p>
-                  </form>
-                  <aside className="assistant-examples dashboard-panel">
-                    <h2>Sample edit instructions</h2>
-                    {visualEditExamples.map((example) => (
-                      <button type="button" key={example} onClick={() => setVisualInstructions(example)}>{example}</button>
-                    ))}
-                  </aside>
                 </div>
+              ) : (
+                <>
+                  {usage?.imageQuota && (
+                    <p className="form-note" style={{ marginBottom: '12px' }}>
+                      You have <strong>{usage.imageQuota.remaining}</strong> of <strong>{usage.imageQuota.limit}</strong> AI photo previews remaining in the last 24 hours.
+                    </p>
+                  )}
+                  <div className="assistant-layout">
+                    <form className="dashboard-panel profile-form assistant-form" onSubmit={submitVisualPreview}>
+                      <label htmlFor="visual-photo-input" className="visual-upload-label">
+                        1. Upload a photo of your yard or garden (JPEG, PNG, or WebP, max 5 MB)
+                        <input
+                          id="visual-photo-input"
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          disabled={visualLoading}
+                          onChange={(e) => {
+                            const picked = e.target.files?.[0] || null
+                            setVisualFile(picked)
+                            setVisualUploadedOriginalId(null)
+                            setVisualResult(null)
+                            setVisualError('')
+                          }}
+                        />
+                      </label>
+                      {visualLocalPreview && (
+                        <div className="visual-selected-preview">
+                          <img src={visualLocalPreview} alt="Selected yard preview" />
+                          <span className="field-note">
+                            <ImagePlus size={14} /> Ready to edit: <strong>{visualFile?.name}</strong>
+                          </span>
+                        </div>
+                      )}
+                      <label htmlFor="visual-edit-instructions">
+                        2. Describe what to remove, clean, change, or add
+                        <textarea
+                          id="visual-edit-instructions"
+                          required
+                          maxLength="1000"
+                          rows="5"
+                          value={visualInstructions}
+                          onChange={(event) => setVisualInstructions(event.target.value)}
+                          placeholder="Example: Remove the yellowish dry grass and loose pebbles, trim the lawn cleanly, and add flowering bougainvillea plants along the fence."
+                        />
+                      </label>
+                      <small className="field-note">{visualInstructions.length}/1000 characters · Gardening &amp; yard changes only</small>
+                      {visualError && <div className="form-error" role="alert">{visualError}</div>}
+                      <button
+                        className="button"
+                        type="submit"
+                        disabled={visualLoading || (usage?.imageQuota && usage.imageQuota.remaining <= 0)}
+                      >
+                        <Wand2 size={15} /> {visualLoading ? 'Generating preview (~6–10s)...' : 'Generate visual preview'}
+                      </button>
+                      <p className="assistant-disclaimer">
+                        AI edits are visual concept previews only. Your original untouched photo is always preserved for accurate gardener quotes.
+                      </p>
+                    </form>
+                    <aside className="assistant-examples dashboard-panel">
+                      <h2>Sample edit instructions</h2>
+                      {visualEditExamples.map((example) => (
+                        <button type="button" key={example} onClick={() => setVisualInstructions(example)}>{example}</button>
+                      ))}
+                    </aside>
+                  </div>
 
-                {visualResult?.generatedImage && (
-                  <article className="dashboard-panel assistant-answer">
-                    <p className="eyebrow">Before &amp; After visual concept</p>
-                    <div className="visual-compare-grid">
-                      <figure className="visual-compare-card">
-                        <span className="photo-kind-badge">Before · Original Photo</span>
-                        <a
-                          href={getRequestImageUrl(visualResult.originalImage.id)}
-                          target="_blank"
-                          rel="noreferrer"
-                          title="Open full-size original photo"
-                        >
-                          <img src={getRequestImageUrl(visualResult.originalImage.id)} alt="Original uploaded yard" />
-                        </a>
-                        <figcaption className="visual-compare-actions">
+                  {visualResult?.generatedImage && (
+                    <article className="dashboard-panel assistant-answer">
+                      <p className="eyebrow">Before &amp; After visual concept</p>
+                      <div className="visual-compare-grid">
+                        <figure className="visual-compare-card">
+                          <span className="photo-kind-badge">Before · Original Photo</span>
                           <a
-                            className="table-action"
                             href={getRequestImageUrl(visualResult.originalImage.id)}
                             target="_blank"
                             rel="noreferrer"
+                            title="Open full-size original photo"
                           >
-                            <ExternalLink size={13} /> Open full size
+                            <img src={getRequestImageUrl(visualResult.originalImage.id)} alt="Original uploaded yard" />
                           </a>
-                        </figcaption>
-                      </figure>
-                      <figure className="visual-compare-card is-ai">
-                        <span className="photo-kind-badge is-ai">After · AI Concept Preview</span>
-                        <a
-                          href={getRequestImageUrl(visualResult.generatedImage.id)}
-                          target="_blank"
-                          rel="noreferrer"
-                          title="Open full-size AI concept preview"
-                        >
-                          <img src={getRequestImageUrl(visualResult.generatedImage.id)} alt="AI edited garden concept preview" />
-                        </a>
-                        <figcaption className="visual-compare-actions">
+                          <figcaption className="visual-compare-actions">
+                            <a
+                              className="table-action"
+                              href={getRequestImageUrl(visualResult.originalImage.id)}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              <ExternalLink size={13} /> Open full size
+                            </a>
+                          </figcaption>
+                        </figure>
+                        <figure className="visual-compare-card is-ai">
+                          <span className="photo-kind-badge is-ai">After · AI Concept Preview</span>
                           <a
-                            className="table-action"
                             href={getRequestImageUrl(visualResult.generatedImage.id)}
                             target="_blank"
                             rel="noreferrer"
+                            title="Open full-size AI concept preview"
                           >
-                            <ExternalLink size={13} /> Open full size
+                            <img src={getRequestImageUrl(visualResult.generatedImage.id)} alt="AI edited garden concept preview" />
                           </a>
-                          <a
-                            className="table-action"
-                            href={getRequestImageUrl(visualResult.generatedImage.id)}
-                            download={`hugatiera-garden-preview-${visualResult.generatedImage.id}.png`}
-                          >
-                            <Download size={13} /> Save preview
-                          </a>
-                        </figcaption>
-                      </figure>
-                    </div>
-                    <p className="assistant-disclaimer" style={{ marginTop: '12px' }}>
-                      {visualResult.disclaimer}
-                    </p>
-                    {user?.role === 'client' && (
-                      <div className="inline-actions" style={{ marginTop: '14px' }}>
-                        <button type="button" className="button button-sm" onClick={handleUseVisualInRequest}>
-                          Use these photos in a service request <ArrowRight size={15} />
-                        </button>
-                        <Link className="button button-outline button-sm" to="/services">
-                          Browse local gardeners
-                        </Link>
+                          <figcaption className="visual-compare-actions">
+                            <a
+                              className="table-action"
+                              href={getRequestImageUrl(visualResult.generatedImage.id)}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              <ExternalLink size={13} /> Open full size
+                            </a>
+                            <a
+                              className="table-action"
+                              href={getRequestImageUrl(visualResult.generatedImage.id)}
+                              download={`hugatiera-garden-preview-${visualResult.generatedImage.id}.png`}
+                            >
+                              <Download size={13} /> Save preview
+                            </a>
+                          </figcaption>
+                        </figure>
                       </div>
-                    )}
-                  </article>
-                )}
-              </>
-            )}
-          </>
+                      <p className="assistant-disclaimer" style={{ marginTop: '12px' }}>
+                        {visualResult.disclaimer}
+                      </p>
+                      {user?.role === 'client' && (
+                        <div className="inline-actions" style={{ marginTop: '14px' }}>
+                          <button type="button" className="button button-sm" onClick={handleUseVisualInRequest}>
+                            Use these photos in a service request <ArrowRight size={15} />
+                          </button>
+                          <Link className="button button-outline button-sm" to="/services">
+                            Browse local gardeners
+                          </Link>
+                        </div>
+                      )}
+                    </article>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
         )}
       </section>
     </main>

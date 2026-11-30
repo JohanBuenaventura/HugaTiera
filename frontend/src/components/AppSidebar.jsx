@@ -6,10 +6,12 @@ import {
   Briefcase,
   CalendarCheck,
   CalendarDays,
+  ChevronDown,
   ClipboardList,
   CreditCard,
   Images,
   Leaf,
+  Loader2,
   LogOut,
   Menu,
   MessageCircle,
@@ -29,6 +31,8 @@ import { useAuth } from '../hooks/useAuth'
 import { communicationApi } from '../services/communication'
 import { getDashboardNavLinks } from '../services/profiles'
 import AiAssistantWidget from './AiAssistantWidget'
+import { LogoutBotanicalScene } from './BotanicalIllustrations'
+import Modal from './Modal'
 
 export default function AppSidebar() {
   const { user, logout } = useAuth()
@@ -36,6 +40,29 @@ export default function AppSidebar() {
   const [unreadCounts, setUnreadCounts] = useState({})
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('hugatiera.sidebar.collapsed') === 'true')
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
+  const [loggingOut, setLoggingOut] = useState(false)
+  const [collapsedGroups, setCollapsedGroups] = useState(() => {
+    try {
+      const raw = localStorage.getItem('hugatiera.sidebar.collapsedGroups')
+      const parsed = raw ? JSON.parse(raw) : {}
+      return parsed && typeof parsed === 'object' ? parsed : {}
+    } catch {
+      return {}
+    }
+  })
+
+  const toggleGroup = (groupKey) => {
+    setCollapsedGroups((prev) => {
+      const next = { ...prev, [groupKey]: !prev[groupKey] }
+      try {
+        localStorage.setItem('hugatiera.sidebar.collapsedGroups', JSON.stringify(next))
+      } catch {
+        // Ignore storage errors
+      }
+      return next
+    })
+  }
 
   const refreshUnreadCounts = useCallback(() => {
     if (!user || !['client', 'gardener', 'clerk', 'administrator'].includes(user.role)) return
@@ -61,12 +88,21 @@ export default function AppSidebar() {
 
   useEffect(() => {
     refreshUnreadCounts()
-  }, [refreshUnreadCounts, location.pathname, location.search])
+  }, [refreshUnreadCounts, location.pathname, location.search, user?.id, user?.role])
 
   useEffect(() => {
     const handleSync = () => refreshUnreadCounts()
+    const handleRoleReset = () => {
+      setCollapsedGroups({})
+      setUnreadCounts({})
+      setLogoutConfirmOpen(false)
+    }
     window.addEventListener('hugatiera:notifications-updated', handleSync)
-    return () => window.removeEventListener('hugatiera:notifications-updated', handleSync)
+    window.addEventListener('hugatiera:role-switched', handleRoleReset)
+    return () => {
+      window.removeEventListener('hugatiera:notifications-updated', handleSync)
+      window.removeEventListener('hugatiera:role-switched', handleRoleReset)
+    }
   }, [refreshUnreadCounts])
 
   if (!user) return null
@@ -114,6 +150,19 @@ export default function AppSidebar() {
     Marketplace: Store,
   }[label] || Settings)
 
+  async function handleConfirmLogout() {
+    if (loggingOut) return
+    setLoggingOut(true)
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 520))
+      setLogoutConfirmOpen(false)
+      closeMobile()
+      await logout()
+    } finally {
+      setLoggingOut(false)
+    }
+  }
+
   const toggleCollapsed = () => {
     setCollapsed((current) => {
       const next = !current
@@ -152,6 +201,8 @@ export default function AppSidebar() {
     target.focus()
     target.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
+
+  const mobileNavLinks = links.slice(0, 4)
 
   return (
     <>
@@ -192,23 +243,53 @@ export default function AppSidebar() {
         </div>
         <div className="app-sidebar-drawer">
           <nav className="app-sidebar-nav" aria-label="Application navigation">
-            {links.map((item, idx) => {
+            {(() => {
               const hasGroups = links.some((entry) => Boolean(entry.group))
-              const showGroupHeader = hasGroups
-                ? item.group !== links[idx - 1]?.group
-                : idx === 0
-              const groupLabel = hasGroups ? item.group : 'Navigation'
-              return (
-                <div key={item.label} className="app-sidebar-nav-item-wrap">
-                  {showGroupHeader && (
-                    <div className={`app-sidebar-section-label${idx > 0 ? ' is-secondary' : ''}`}>
-                      {groupLabel}
+              const grouped = []
+              for (const item of links) {
+                const label = hasGroups ? (item.group || 'Navigation') : 'Navigation'
+                const last = grouped[grouped.length - 1]
+                if (last && last.label === label) {
+                  last.items.push(item)
+                } else {
+                  grouped.push({ label, items: [item] })
+                }
+              }
+              return grouped.map((section, sectionIdx) => {
+                const groupKey = `${user.role}:${section.label}`
+                const isGroupCollapsed = !collapsed && Boolean(collapsedGroups[groupKey])
+                const groupUnread = section.items.reduce((sum, entry) => sum + Number(entry.badge || 0), 0)
+                return (
+                  <div key={groupKey} className={`app-sidebar-group${isGroupCollapsed ? ' is-group-collapsed' : ''}`}>
+                    <button
+                      type="button"
+                      className={`app-sidebar-section-btn${sectionIdx > 0 ? ' is-secondary' : ''}`}
+                      onClick={() => toggleGroup(groupKey)}
+                      aria-expanded={!isGroupCollapsed}
+                    >
+                      <span className="app-sidebar-section-label-text">{section.label}</span>
+                      <span className="app-sidebar-section-meta">
+                        {isGroupCollapsed && groupUnread > 0 && (
+                          <b className="notification-badge">{groupUnread > 99 ? '99+' : groupUnread}</b>
+                        )}
+                        <span className="app-sidebar-section-chevron-wrap" aria-hidden="true">
+                          <ChevronDown size={15} className="app-sidebar-section-chevron" />
+                        </span>
+                      </span>
+                    </button>
+                    <div
+                      className="app-sidebar-group-collapse"
+                      aria-hidden={isGroupCollapsed}
+                      inert={isGroupCollapsed ? '' : undefined}
+                    >
+                      <div className="app-sidebar-group-items">
+                        {section.items.map(renderLink)}
+                      </div>
                     </div>
-                  )}
-                  {renderLink(item)}
-                </div>
-              )
-            })}
+                  </div>
+                )
+              })
+            })()}
           </nav>
           <div className="app-sidebar-footer">
             <div className="app-sidebar-role">
@@ -221,7 +302,7 @@ export default function AppSidebar() {
             <button
               className="app-sidebar-logout"
               type="button"
-              onClick={() => { closeMobile(); logout() }}
+              onClick={() => setLogoutConfirmOpen(true)}
               title={collapsed ? 'Log out' : undefined}
             >
               <LogOut size={16} />
@@ -230,6 +311,70 @@ export default function AppSidebar() {
           </div>
         </div>
       </aside>
+      <Modal
+        open={logoutConfirmOpen}
+        onClose={() => { if (!loggingOut) setLogoutConfirmOpen(false) }}
+        eyebrow={loggingOut ? 'Securing session' : 'Leaving your garden?'}
+        title={loggingOut ? 'Logging you out...' : 'Do you want to log out?'}
+        className="botanical-logout-modal"
+      >
+        {loggingOut ? (
+          <div className="auth-login-transition" role="status" aria-live="polite">
+            <div className="auth-login-badge" aria-hidden="true">
+              <Loader2 size={24} className="auth-spin" />
+            </div>
+            <h2>See you soon!</h2>
+            <p className="muted">Closing your HugaTiera session...</p>
+            <div className="auth-login-progress" aria-hidden="true">
+              <span />
+            </div>
+          </div>
+        ) : (
+        <div className="botanical-logout-body">
+          <div className="botanical-logout-scene">
+            <LogoutBotanicalScene />
+          </div>
+          <p className="field-note" style={{ margin: '0 0 18px', textAlign: 'center' }}>
+            Your inquiries, offers, and bookings will be waiting right here when you return.
+          </p>
+          <div className="botanical-logout-actions">
+            <button
+              className="button button-outline"
+              type="button"
+              onClick={() => setLogoutConfirmOpen(false)}
+            >
+              Stay signed in
+            </button>
+            <button
+              className="button"
+              type="button"
+              onClick={handleConfirmLogout}
+            >
+              <LogOut size={15} /> Yes, log out
+            </button>
+          </div>
+        </div>
+        )}
+      </Modal>
+      <nav className="mobile-bottom-nav" aria-label="Mobile quick navigation">
+        {mobileNavLinks.map((item) => {
+          const Icon = iconFor(item.label)
+          const active = isActive(item)
+          const destination = item.type === 'anchor' ? `/dashboard${item.href}` : item.to
+          return (
+            <Link
+              key={`mobile-${item.label}`}
+              to={destination}
+              className={active ? 'is-active' : undefined}
+              aria-current={active ? 'page' : undefined}
+            >
+              <Icon size={18} strokeWidth={2} />
+              <span>{item.label}</span>
+              {item.badge > 0 && <b className="mobile-nav-badge">{item.badge > 9 ? '9+' : item.badge}</b>}
+            </Link>
+          )
+        })}
+      </nav>
       {!['administrator', 'clerk'].includes(user.role) && location.pathname !== '/assistant' && <AiAssistantWidget />}
     </>
   )
