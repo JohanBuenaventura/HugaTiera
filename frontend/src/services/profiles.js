@@ -186,13 +186,13 @@ export function getDashboardNavLinks(role, unreadCounts = {}) {
   }
   if (role === 'clerk') {
     return [
-      { to: '/dashboard', label: 'Overview', type: 'route' },
-      { to: '/dashboard?tab=schedules', label: 'Schedules', type: 'route' },
-      { to: '/dashboard?tab=payments', label: 'Payments', type: 'route' },
-      { to: '/dashboard?tab=services', label: 'Services', type: 'route' },
-      { to: '/notifications', label: 'Notifications', badge: unreadCounts.notifications || 0, type: 'route' },
-      { to: '/services', label: 'Marketplace', type: 'route' },
-      { to: '/profile', label: 'Profile', type: 'route' },
+      { to: '/dashboard', label: 'Overview', group: 'Desk', type: 'route' },
+      { to: '/dashboard?tab=schedules', label: 'Schedules', group: 'Desk', type: 'route' },
+      { to: '/dashboard?tab=payments', label: 'Payments', group: 'Desk', type: 'route' },
+      { to: '/dashboard?tab=services', label: 'Services', group: 'Desk', type: 'route' },
+      { to: '/notifications', label: 'Notifications', badge: unreadCounts.notifications || 0, group: 'Account', type: 'route' },
+      { to: '/services', label: 'Marketplace', group: 'Account', type: 'route' },
+      { to: '/profile', label: 'Profile', group: 'Account', type: 'route' },
     ]
   }
   if (role === 'gardener') {

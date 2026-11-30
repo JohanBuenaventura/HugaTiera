@@ -72,7 +72,7 @@ export default function ServicesPage() {
   }
 
   return (
-    <main className={`marketplace-page${user ? ' protected-page' : ''}${['client', 'gardener'].includes(user?.role) ? ' member-workspace' : ''}`} data-workspace={user?.role || 'public'}>
+    <main className={`marketplace-page${user ? ' protected-page' : ''}${['client', 'gardener', 'clerk'].includes(user?.role) ? ' member-workspace' : ''}`} data-workspace={user?.role || 'public'}>
       {user ? <AppSidebar /> : <PublicHeader />}
       <section className="container marketplace-content">
         <h1>Gardening services for your space.</h1>

@@ -24,10 +24,9 @@
 }
 
 /* --------------------------------------------------------------------------
-   Dark Forest Sidebar (Client & Gardener)
+   Dark Forest Sidebar (Client, Gardener & Clerk Staff)
    -------------------------------------------------------------------------- */
-.member-workspace .app-sidebar[data-user-role='client'],
-.member-workspace .app-sidebar[data-user-role='gardener'] {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) {
   width: 224px;
   padding: 20px 14px 16px;
   border-color: #244b36;
@@ -36,37 +35,30 @@
   box-shadow: none;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'].is-collapsed,
-.member-workspace .app-sidebar[data-user-role='gardener'].is-collapsed {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']).is-collapsed {
   width: 68px;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-topline,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-topline {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-topline {
   flex-shrink: 0;
   margin-bottom: 16px;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-brand,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-brand {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-brand {
   color: #fff;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-brand > span:last-child span,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-brand > span:last-child span {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-brand > span:last-child span {
   color: #f1c66c;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-brand .brand-mark,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-brand .brand-mark {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-brand .brand-mark {
   color: #193b2b;
   background: #f1c66c;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-toggle,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-toggle,
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-mobile-toggle,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-mobile-toggle {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-toggle,
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-mobile-toggle {
   border-color: #496555;
   color: #e2eae3;
   background: transparent;
@@ -74,22 +66,18 @@
   padding: 0;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-toggle:hover,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-toggle:hover,
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-mobile-toggle:hover,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-mobile-toggle:hover {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-toggle:hover,
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-mobile-toggle:hover {
   color: #fff;
   background: #2a503a;
   transform: none;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-drawer,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-drawer {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-drawer {
   overflow: hidden;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-nav,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-nav {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-nav {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -101,33 +89,26 @@
   scrollbar-width: thin;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-nav::-webkit-scrollbar,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-nav::-webkit-scrollbar {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-nav::-webkit-scrollbar {
   width: 5px;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-nav::-webkit-scrollbar-thumb,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-nav::-webkit-scrollbar-thumb {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-nav::-webkit-scrollbar-thumb {
   border-radius: 6px;
   background: transparent;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-nav:hover,
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-nav:focus-within,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-nav:hover,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-nav:focus-within {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-nav:hover,
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-nav:focus-within {
   scrollbar-color: rgba(255, 255, 255, .28) transparent;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-nav:hover::-webkit-scrollbar-thumb,
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-nav:focus-within::-webkit-scrollbar-thumb,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-nav:hover::-webkit-scrollbar-thumb,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-nav:focus-within::-webkit-scrollbar-thumb {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-nav:hover::-webkit-scrollbar-thumb,
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-nav:focus-within::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, .28);
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-section-label,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-section-label {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-section-label {
   color: #c1d0c4;
   font-size: 11px;
   font-weight: 600;
@@ -136,26 +117,20 @@
   margin-bottom: 4px;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-section-label.is-secondary,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-section-label.is-secondary {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-section-label.is-secondary {
   margin-top: 12px;
   padding-top: 10px;
   border-top: 1px solid rgba(255, 255, 255, .08);
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] a,
-.member-workspace .app-sidebar[data-user-role='client'] a:hover,
-.member-workspace .app-sidebar[data-user-role='client'] a:focus-visible,
-.member-workspace .app-sidebar[data-user-role='client'] a:active,
-.member-workspace .app-sidebar[data-user-role='gardener'] a,
-.member-workspace .app-sidebar[data-user-role='gardener'] a:hover,
-.member-workspace .app-sidebar[data-user-role='gardener'] a:focus-visible,
-.member-workspace .app-sidebar[data-user-role='gardener'] a:active {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) a,
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) a:hover,
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) a:focus-visible,
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) a:active {
   text-decoration: none;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-nav a,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-nav a {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-nav a {
   min-height: 38px;
   padding: 7px 10px;
   border-radius: 9px;
@@ -163,38 +138,32 @@
   font-size: 13px;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-nav a .app-sidebar-link-icon,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-nav a .app-sidebar-link-icon {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-nav a .app-sidebar-link-icon {
   color: #c1d0c4;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-nav a:hover,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-nav a:hover {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-nav a:hover {
   color: #fff;
   background: #284b37;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-nav a.is-active,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-nav a.is-active {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-nav a.is-active {
   border-color: #57745e;
   color: #fff;
   background: #2b5039;
   font-weight: 700;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-nav a.is-active::before,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-nav a.is-active::before {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-nav a.is-active::before {
   width: 3px;
   background: #f3c56d;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-nav a.is-active .app-sidebar-link-icon,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-nav a.is-active .app-sidebar-link-icon {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-nav a.is-active .app-sidebar-link-icon {
   color: #fff;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-footer,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-footer {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-footer {
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
@@ -203,8 +172,7 @@
   border-top: 1px solid #355845;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-role,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-role {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-role {
   flex-shrink: 0;
   border-top: 0;
   margin: 0;
@@ -212,22 +180,19 @@
   color: #fff;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-role small,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-role small {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-role small {
   color: #d0ddd2;
   font-size: 11px;
   line-height: 1.3;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-avatar,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-avatar {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-avatar {
   flex-shrink: 0;
   color: #193b2b;
   background: #f1c66c;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-switch-role,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-switch-role {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-switch-role {
   flex-shrink: 0;
   display: flex;
   min-height: 40px;
@@ -245,53 +210,42 @@
   cursor: pointer;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-switch-role:hover,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-switch-role:hover {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-switch-role:hover {
   border-color: #a7b9a9;
   color: #fff;
   background: #345b41;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-logout,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-logout {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-logout {
   color: #e0e8e1;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-logout:hover,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-logout:hover {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-logout:hover {
   border-color: #496555;
   color: #fff;
   background: #284b37;
 }
 
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-nav a:focus-visible,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-nav a:focus-visible,
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-switch-role:focus-visible,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-switch-role:focus-visible,
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-logout:focus-visible,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-logout:focus-visible,
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-toggle:focus-visible,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-toggle:focus-visible,
-.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-mobile-toggle:focus-visible,
-.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-mobile-toggle:focus-visible {
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-nav a:focus-visible,
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-switch-role:focus-visible,
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-logout:focus-visible,
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-toggle:focus-visible,
+.member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-mobile-toggle:focus-visible {
   outline: 3px solid #f1c66c;
   outline-offset: 2px;
 }
 
 /* Desktop collapsed sidebar alignment (applies strictly above mobile breakpoint) */
 @media (min-width: 901px) {
-  .member-workspace .app-sidebar.is-collapsed[data-user-role='client'] .app-sidebar-nav a.is-active,
-  .member-workspace .app-sidebar.is-collapsed[data-user-role='gardener'] .app-sidebar-nav a.is-active {
+  .member-workspace .app-sidebar.is-collapsed:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-nav a.is-active {
     box-shadow: none;
   }
 
-  .member-workspace .app-sidebar.is-collapsed[data-user-role='client'] .app-sidebar-nav a.is-active::before,
-  .member-workspace .app-sidebar.is-collapsed[data-user-role='gardener'] .app-sidebar-nav a.is-active::before {
+  .member-workspace .app-sidebar.is-collapsed:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-nav a.is-active::before {
     display: none;
   }
 
-  .member-workspace .app-sidebar.is-collapsed[data-user-role='client'] .app-sidebar-switch-role,
-  .member-workspace .app-sidebar.is-collapsed[data-user-role='gardener'] .app-sidebar-switch-role {
+  .member-workspace .app-sidebar.is-collapsed:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-switch-role {
     width: 44px;
     height: 44px;
     min-height: 44px;
@@ -1722,10 +1676,8 @@
 }
 
 @media (max-width: 900px) {
-  .member-workspace .app-sidebar[data-user-role='client'],
-  .member-workspace .app-sidebar[data-user-role='gardener'],
-  .member-workspace .app-sidebar[data-user-role='client'].is-collapsed,
-  .member-workspace .app-sidebar[data-user-role='gardener'].is-collapsed {
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']),
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']).is-collapsed {
     position: sticky;
     z-index: 40;
     top: 0;
@@ -1741,25 +1693,20 @@
     background: #193b2b;
   }
 
-  .member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-topline,
-  .member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-topline,
-  .member-workspace .app-sidebar[data-user-role='client'].is-collapsed .app-sidebar-topline,
-  .member-workspace .app-sidebar[data-user-role='gardener'].is-collapsed .app-sidebar-topline {
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-topline,
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']).is-collapsed .app-sidebar-topline {
     width: 100%;
     margin: 0;
     justify-content: space-between;
   }
 
   /* Restore brand and text labels at 761px-900px when sidebar was collapsed on desktop */
-  .member-workspace .app-sidebar[data-user-role='client'].is-collapsed .app-sidebar-brand,
-  .member-workspace .app-sidebar[data-user-role='gardener'].is-collapsed .app-sidebar-brand {
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']).is-collapsed .app-sidebar-brand {
     display: inline-flex;
   }
 
-  .member-workspace .app-sidebar[data-user-role='client'].is-collapsed .app-sidebar-brand-label,
-  .member-workspace .app-sidebar[data-user-role='gardener'].is-collapsed .app-sidebar-brand-label,
-  .member-workspace .app-sidebar[data-user-role='client'].is-collapsed .app-sidebar-link-label,
-  .member-workspace .app-sidebar[data-user-role='gardener'].is-collapsed .app-sidebar-link-label {
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']).is-collapsed .app-sidebar-brand-label,
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']).is-collapsed .app-sidebar-link-label {
     display: inline;
     width: auto;
     opacity: 1;
@@ -1767,8 +1714,7 @@
     pointer-events: auto;
   }
 
-  .member-workspace .app-sidebar[data-user-role='client'].is-collapsed .app-sidebar-role-copy,
-  .member-workspace .app-sidebar[data-user-role='gardener'].is-collapsed .app-sidebar-role-copy {
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']).is-collapsed .app-sidebar-role-copy {
     display: flex;
     width: auto;
     opacity: 1;
@@ -1776,22 +1722,17 @@
     pointer-events: auto;
   }
 
-  .member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-toggle,
-  .member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-toggle,
-  .member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-section-label,
-  .member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-section-label {
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-toggle,
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-section-label {
     display: none;
   }
 
-  .member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-mobile-toggle,
-  .member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-mobile-toggle {
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-mobile-toggle {
     display: grid;
   }
 
-  .member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-drawer,
-  .member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-drawer,
-  .member-workspace .app-sidebar[data-user-role='client'].is-collapsed .app-sidebar-drawer,
-  .member-workspace .app-sidebar[data-user-role='gardener'].is-collapsed .app-sidebar-drawer {
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-drawer,
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']).is-collapsed .app-sidebar-drawer {
     position: absolute;
     z-index: 41;
     top: 100%;
@@ -1814,15 +1755,12 @@
     box-shadow: 0 14px 28px rgba(18, 38, 27, .25);
   }
 
-  .member-workspace .app-sidebar[data-user-role='client'].is-mobile-open .app-sidebar-drawer,
-  .member-workspace .app-sidebar[data-user-role='gardener'].is-mobile-open .app-sidebar-drawer {
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']).is-mobile-open .app-sidebar-drawer {
     display: flex;
   }
 
-  .member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-nav,
-  .member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-nav,
-  .member-workspace .app-sidebar[data-user-role='client'].is-collapsed .app-sidebar-nav,
-  .member-workspace .app-sidebar[data-user-role='gardener'].is-collapsed .app-sidebar-nav {
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-nav,
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']).is-collapsed .app-sidebar-nav {
     flex: 0 0 auto;
     flex-direction: column;
     align-items: stretch;
@@ -1831,10 +1769,8 @@
     padding-bottom: 6px;
   }
 
-  .member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-footer,
-  .member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-footer,
-  .member-workspace .app-sidebar[data-user-role='client'].is-collapsed .app-sidebar-footer,
-  .member-workspace .app-sidebar[data-user-role='gardener'].is-collapsed .app-sidebar-footer {
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-footer,
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']).is-collapsed .app-sidebar-footer {
     width: 100%;
     align-items: stretch;
     margin-top: 8px;
@@ -1842,18 +1778,12 @@
     border-top: 1px solid #496555;
   }
 
-  .member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-nav a,
-  .member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-nav a,
-  .member-workspace .app-sidebar[data-user-role='client'].is-collapsed .app-sidebar-nav a,
-  .member-workspace .app-sidebar[data-user-role='gardener'].is-collapsed .app-sidebar-nav a,
-  .member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-logout,
-  .member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-logout,
-  .member-workspace .app-sidebar[data-user-role='client'].is-collapsed .app-sidebar-logout,
-  .member-workspace .app-sidebar[data-user-role='gardener'].is-collapsed .app-sidebar-logout,
-  .member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-switch-role,
-  .member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-switch-role,
-  .member-workspace .app-sidebar[data-user-role='client'].is-collapsed .app-sidebar-switch-role,
-  .member-workspace .app-sidebar[data-user-role='gardener'].is-collapsed .app-sidebar-switch-role {
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-nav a,
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']).is-collapsed .app-sidebar-nav a,
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-logout,
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']).is-collapsed .app-sidebar-logout,
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-switch-role,
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']).is-collapsed .app-sidebar-switch-role {
     width: 100%;
     height: auto;
     min-height: 44px;
@@ -1863,8 +1793,7 @@
     margin: 2px 0;
   }
 
-  .member-workspace .app-sidebar[data-user-role='client'].is-collapsed .app-sidebar-nav .notification-badge,
-  .member-workspace .app-sidebar[data-user-role='gardener'].is-collapsed .app-sidebar-nav .notification-badge {
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']).is-collapsed .app-sidebar-nav .notification-badge {
     position: static;
     width: auto;
     min-width: 20px;
@@ -1874,10 +1803,8 @@
     font-size: 10px;
   }
 
-  .member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-role,
-  .member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-role,
-  .member-workspace .app-sidebar[data-user-role='client'].is-collapsed .app-sidebar-role,
-  .member-workspace .app-sidebar[data-user-role='gardener'].is-collapsed .app-sidebar-role {
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']) .app-sidebar-role,
+  .member-workspace .app-sidebar:is([data-user-role='client'], [data-user-role='gardener'], [data-user-role='clerk']).is-collapsed .app-sidebar-role {
     justify-content: flex-start;
     margin: 0;
     padding: 4px 4px 6px;
@@ -5027,4 +4954,351 @@
 .inquiry-photo-showcase-card .inquiry-photo-notes p {
   margin: 0;
   line-height: 1.45;
+}
+
+/* --------------------------------------------------------------------------
+   Clerk (Staff) Operations Workspace Polish
+   -------------------------------------------------------------------------- */
+.member-workspace[data-workspace='clerk'] .clerk-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  border: 1px solid var(--workspace-line);
+  border-radius: 14px;
+  background: var(--workspace-surface);
+  color: var(--workspace-ink);
+  text-decoration: none;
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.member-workspace[data-workspace='clerk'] a.clerk-stat-card:hover {
+  border-color: var(--workspace-green);
+  box-shadow: 0 6px 18px rgba(24, 37, 29, .06);
+  transform: translateY(-1px);
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-stat-card.is-attention {
+  border-color: #d9a441;
+  background: linear-gradient(135deg, #fffdf7 0%, #fbf1df 100%);
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--workspace-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-stat-card.is-attention .clerk-stat-top {
+  color: var(--workspace-amber-ink);
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-stat-card strong {
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--workspace-ink);
+  letter-spacing: -0.02em;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-stat-sub {
+  font-size: 12px;
+  color: var(--workspace-muted);
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-gardener-bar {
+  border-left: 4px solid var(--workspace-green);
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-gardener-bar-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-gardener-bar-top .status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-selected-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--workspace-line-soft);
+  border-radius: 10px;
+  background: var(--workspace-surface-soft);
+  color: var(--workspace-muted);
+  font-size: 13px;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-meta-note {
+  color: var(--workspace-ink);
+  font-weight: 600;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-caught-up {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid #c9decb;
+  border-radius: 12px;
+  background: #f2f8f3;
+  color: var(--workspace-green);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-payment-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--workspace-line);
+  border-radius: 999px;
+  background: var(--workspace-surface);
+  color: var(--workspace-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-filter-pill span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--workspace-surface-soft);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-filter-pill:hover {
+  border-color: var(--workspace-green);
+  color: var(--workspace-green);
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-filter-pill.is-active {
+  border-color: var(--workspace-green);
+  background: var(--workspace-green);
+  color: #fff;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-filter-pill.is-active span {
+  background: rgba(255, 255, 255, .2);
+  color: #fff;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-payment-card {
+  padding: 16px 18px;
+  border: 1px solid var(--workspace-line);
+  border-radius: 12px;
+  background: var(--workspace-surface-soft);
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-payment-amount-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-payment-amount {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--workspace-green);
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-payment-code {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--workspace-green-soft);
+  color: var(--workspace-green);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-payment-meta {
+  margin: 4px 0 6px;
+  color: var(--workspace-ink);
+  font-size: 13.5px;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-payment-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-payment-tags span {
+  padding: 3px 9px;
+  border: 1px solid var(--workspace-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--workspace-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-payment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--workspace-line-soft);
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-weekday-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-service-list {
+  display: grid;
+  gap: 10px;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-service-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--workspace-line);
+  border-radius: 12px;
+  background: var(--workspace-surface-soft);
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-service-card.is-inactive {
+  opacity: .74;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-service-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-service-title-row strong {
+  color: var(--workspace-ink);
+  font-size: 15px;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-service-meta {
+  margin: 4px 0 0;
+  color: var(--workspace-muted);
+  font-size: 13px;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-bookings-table td strong {
+  display: block;
+  color: var(--workspace-ink);
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-bookings-table td small {
+  display: block;
+  color: var(--workspace-muted);
+  font-size: 12px;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-bookings-mobile {
+  display: none;
+  gap: 10px;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-booking-card {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--workspace-line);
+  border-radius: 12px;
+  background: var(--workspace-surface-soft);
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-booking-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-booking-card-head strong {
+  display: block;
+  color: var(--workspace-ink);
+  font-size: 14.5px;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-booking-card-head small {
+  display: block;
+  color: var(--workspace-muted);
+  font-size: 12.5px;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-booking-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  color: var(--workspace-muted);
+  font-size: 12.5px;
+}
+
+.member-workspace[data-workspace='clerk'] .clerk-booking-card-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+@media (max-width: 1080px) {
+  .member-workspace[data-workspace='clerk'] .clerk-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .member-workspace[data-workspace='clerk'] .clerk-bookings-desktop {
+    display: none;
+  }
+
+  .member-workspace[data-workspace='clerk'] .clerk-bookings-mobile {
+    display: grid;
+  }
+}
+
+@media (max-width: 480px) {
+  .member-workspace[data-workspace='clerk'] .clerk-stat-grid {
+    grid-template-columns: 1fr;
+  }
 }

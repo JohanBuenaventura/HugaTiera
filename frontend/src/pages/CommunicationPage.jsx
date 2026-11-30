@@ -227,7 +227,7 @@ export default function CommunicationPage({ mode = 'messages' }) {
   const initialSelectionHandled = useRef(false)
   const messageHistoryRef = useRef(null)
   const isNotificationsView = mode === 'notifications'
-  const isMemberWorkspace = ['client', 'gardener'].includes(user?.role)
+  const isMemberWorkspace = ['client', 'gardener', 'clerk'].includes(user?.role)
 
   const selected = useMemo(
     () => conversations.find((item) => item.id === selectedId) || null,

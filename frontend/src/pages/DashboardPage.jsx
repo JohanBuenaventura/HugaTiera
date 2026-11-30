@@ -3740,9 +3740,9 @@ export default function DashboardPage({ profileView = false }) {
     if (activeTab === 'profile') {
       const form = profileData.form || initialProfile
       return (
-        <main className="dashboard-page protected-page">
+        <main className="dashboard-page member-workspace" data-workspace="clerk">
           <AppSidebar />
-          <section className="container dashboard-content">
+          <section id="main-content" className="container dashboard-content">
             <div className="dashboard-hero-row">
               <div>
                 <h1>Profile &amp; settings.</h1>

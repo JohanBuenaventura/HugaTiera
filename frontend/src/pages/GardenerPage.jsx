@@ -17,7 +17,7 @@ export default function GardenerPage() {
   const [reportForm, setReportForm] = useState({ reason: '', details: '' })
   const [reportStatus, setReportStatus] = useState({ error: '', message: '', submitting: false })
   const workspace = user?.role || 'public'
-  const memberWorkspace = ['client', 'gardener'].includes(user?.role)
+  const memberWorkspace = ['client', 'gardener', 'clerk'].includes(user?.role)
 
   useEffect(() => {
     let active = true
