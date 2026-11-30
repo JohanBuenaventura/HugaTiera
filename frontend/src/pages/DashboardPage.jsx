@@ -7,6 +7,7 @@ import {
   Briefcase,
   CalendarDays,
   CheckCircle2,
+  Download,
   Eye,
   EyeOff,
   ExternalLink,
@@ -2548,9 +2549,10 @@ function UserDashboard({ user, profileData, loading = false, onSaved, activeTab 
   )
 }
 
-function AdminDashboard({ summary, summaryLoading = false, onStatusChange, onUserUpdated, onUserDeleted, activeTab }) {
+function AdminDashboard({ summary, summaryLoading = false, onStatusChange, onUserCreated, onUserUpdated, onUserDeleted, activeTab }) {
   const counts = summary.counts || {}
   const [adminLoading, setAdminLoading] = useState(true)
+  const [analytics, setAnalytics] = useState(null)
   const [categories, setCategories] = useState([])
   const [pricingAddons, setPricingAddons] = useState([])
   const [addonForm, setAddonForm] = useState({
@@ -2565,15 +2567,37 @@ function AdminDashboard({ summary, summaryLoading = false, onStatusChange, onUse
   const [editingAddon, setEditingAddon] = useState(null)
   const [pricingSaving, setPricingSaving] = useState(false)
   const [services, setServices] = useState([])
+  const [editingService, setEditingService] = useState(null)
+  const [serviceSaving, setServiceSaving] = useState(false)
   const [pendingGardeners, setPendingGardeners] = useState([])
   const [activity, setActivity] = useState({ inquiries: [], bookings: [] })
+  const [activitySearch, setActivitySearch] = useState('')
+  const [cancelTarget, setCancelTarget] = useState(null)
+  const [cancelReason, setCancelReason] = useState('')
+  const [cancelBusy, setCancelBusy] = useState(false)
   const [reports, setReports] = useState([])
+  const [reviews, setReviews] = useState([])
   const [clerkAssignments, setClerkAssignments] = useState([])
   const [clerkAssignForm, setClerkAssignForm] = useState({ clerkId: '', gardenerId: '', notes: '' })
   const [clerkAssignBusy, setClerkAssignBusy] = useState(false)
   const [categoryForm, setCategoryForm] = useState({ name: '', description: '' })
+  const [createAccountOpen, setCreateAccountOpen] = useState(false)
+  const [createAccountForm, setCreateAccountForm] = useState({
+    firstName: '',
+    middleName: '',
+    lastName: '',
+    email: '',
+    password: '',
+    phone: '',
+    role: 'client',
+    businessName: '',
+    serviceArea: 'Zamboanga City',
+    isApproved: true,
+    isActive: true,
+  })
   const [editingAccount, setEditingAccount] = useState(null)
   const [deleteAccountTarget, setDeleteAccountTarget] = useState(null)
+  const [confirmDeleteItem, setConfirmDeleteItem] = useState(null)
   const [accountSaving, setAccountSaving] = useState(false)
   const [adminError, setAdminError] = useState('')
   const [adminMessage, setAdminMessage] = useState('')
@@ -2585,6 +2609,35 @@ function AdminDashboard({ summary, summaryLoading = false, onStatusChange, onUse
   const [accountRoleFilter, setAccountRoleFilter] = useState('all')
   const [accountStatusFilter, setAccountStatusFilter] = useState('all')
   const [accountPage, setAccountPage] = useState(1)
+
+  async function submitCreateAccount(event) {
+    event.preventDefault()
+    setAccountSaving(true); setAdminError(''); setAdminMessage('')
+    try {
+      const result = await profileApi.adminCreateUser(createAccountForm)
+      if (result?.user && onUserCreated) onUserCreated(result.user)
+      setCreateAccountForm({
+        firstName: '',
+        middleName: '',
+        lastName: '',
+        email: '',
+        password: '',
+        phone: '',
+        role: 'client',
+        businessName: '',
+        serviceArea: 'Zamboanga City',
+        isApproved: true,
+        isActive: true,
+      })
+      setCreateAccountOpen(false)
+      setAdminMessage(`Account created for ${result?.user?.email || 'new user'}.`)
+      await loadAdminData()
+    } catch (createErr) {
+      setAdminError(createErr.message)
+    } finally {
+      setAccountSaving(false)
+    }
+  }
 
   async function saveAccountEdit(event) {
     event.preventDefault()
@@ -2635,7 +2688,9 @@ function AdminDashboard({ summary, summaryLoading = false, onStatusChange, onUse
     profileApi.adminReports(),
     profileApi.adminPendingGardeners(),
     profileApi.adminClerkAssignments().catch(() => ({ assignments: [] })),
-  ]).then(([categoryData, addonData, serviceData, activityData, reportData, gardenerData, clerkData]) => {
+    profileApi.adminAnalytics().catch(() => null),
+    profileApi.adminReviews().catch(() => ({ reviews: [] })),
+  ]).then(([categoryData, addonData, serviceData, activityData, reportData, gardenerData, clerkData, analyticsData, reviewData]) => {
     setCategories(categoryData.categories)
     setPricingAddons(addonData.addons || [])
     setServices(serviceData.services)
@@ -2643,7 +2698,140 @@ function AdminDashboard({ summary, summaryLoading = false, onStatusChange, onUse
     setReports(reportData.reports)
     setPendingGardeners(gardenerData.gardeners)
     setClerkAssignments(clerkData.assignments || [])
+    if (analyticsData) setAnalytics(analyticsData)
+    setReviews(reviewData.reviews || [])
   }).catch((error) => setAdminError(error.message)).finally(() => setAdminLoading(false)), [])
+
+  async function saveServiceEdit(event) {
+    event.preventDefault()
+    if (!editingService) return
+    setServiceSaving(true); setAdminError(''); setAdminMessage('')
+    try {
+      await profileApi.adminUpdateService(editingService.id, {
+        title: editingService.title,
+        description: editingService.description,
+        categoryId: Number(editingService.categoryId),
+        indicativePrice: editingService.indicativePrice === '' ? null : Number(editingService.indicativePrice),
+        priceUnit: editingService.priceUnit,
+        serviceArea: editingService.serviceArea,
+        workersRequired: Number(editingService.workersRequired) || 1,
+        isActive: editingService.isActive,
+      })
+      setEditingService(null)
+      setAdminMessage('Service listing updated.')
+      await loadAdminData()
+    } catch (err) {
+      setAdminError(err.message)
+    } finally {
+      setServiceSaving(false)
+    }
+  }
+
+  async function executeConfirmedDelete() {
+    if (!confirmDeleteItem) return
+    setAccountSaving(true); setAdminError(''); setAdminMessage('')
+    try {
+      const { type, id, label } = confirmDeleteItem
+      if (type === 'category') await profileApi.deleteCategory(id)
+      else if (type === 'addon') await profileApi.deletePricingAddon(id)
+      else if (type === 'service') await profileApi.adminDeleteService(id)
+      else if (type === 'report') await profileApi.deleteReport(id)
+      else if (type === 'review') await profileApi.deleteReview(id)
+      setConfirmDeleteItem(null)
+      setAdminMessage(`Deleted ${label}.`)
+      await loadAdminData()
+    } catch (delErr) {
+      setAdminError(delErr.message)
+      setConfirmDeleteItem(null)
+    } finally {
+      setAccountSaving(false)
+    }
+  }
+
+  async function toggleReviewVisibility(review) {
+    setAdminError(''); setAdminMessage('')
+    try {
+      await profileApi.updateReviewVisibility(review.id, !review.is_visible)
+      setAdminMessage(review.is_visible ? 'Review hidden from public view.' : 'Review restored to public view.')
+      await loadAdminData()
+    } catch (err) {
+      setAdminError(err.message)
+    }
+  }
+
+  async function submitAdminForceCancel(event) {
+    event.preventDefault()
+    if (!cancelTarget || cancelReason.trim().length < 5) return
+    setCancelBusy(true); setAdminError(''); setAdminMessage('')
+    try {
+      if (cancelTarget.type === 'inquiry') {
+        await profileApi.adminCancelInquiry(cancelTarget.id, cancelReason.trim())
+        setAdminMessage(`Inquiry "${cancelTarget.label}" force-cancelled and parties notified.`)
+      } else {
+        await profileApi.adminCancelBooking(cancelTarget.id, cancelReason.trim())
+        setAdminMessage(`Booking "${cancelTarget.label}" force-cancelled and parties notified.`)
+      }
+      setCancelTarget(null)
+      setCancelReason('')
+      await loadAdminData()
+    } catch (err) {
+      setAdminError(err.message)
+    } finally {
+      setCancelBusy(false)
+    }
+  }
+
+  function exportAnalyticsCsv() {
+    if (!analytics) return
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
+    const rows = [
+      ['Section', 'Metric', 'Value'],
+      ['Users', 'Total Accounts', analytics.users.totalUsers],
+      ['Users', 'Active Accounts', analytics.users.activeUsers],
+      ['Users', 'Clients', analytics.users.clients],
+      ['Users', 'Approved Gardeners', analytics.users.approvedGardeners],
+      ['Users', 'Pending Gardeners', analytics.users.pendingGardeners],
+      ['Users', 'Clerks', analytics.users.clerks],
+      ['Users', 'New Signups (30d)', analytics.users.newSignups30d],
+      ['Funnel', 'Total Inquiries', analytics.funnel.totalInquiries],
+      ['Funnel', 'General Requests', analytics.funnel.generalInquiries],
+      ['Funnel', 'Direct Inquiries', analytics.funnel.directInquiries],
+      ['Funnel', 'Total Quotations', analytics.funnel.totalQuotations],
+      ['Funnel', 'Signed Agreements', analytics.funnel.agreedAgreements],
+      ['Funnel', 'Total Bookings', analytics.funnel.totalBookings],
+      ['Funnel', 'Completed Bookings', analytics.funnel.completedBookings],
+      ['Funnel', 'Closed Transactions', analytics.funnel.closedTransactions],
+      ['Funnel', 'Inquiry-to-Booking Conversion (%)', analytics.funnel.inquiryToBookingRate],
+      ['Funnel', 'Booking Completion Rate (%)', analytics.funnel.bookingCompletionRate],
+      ['Payments', 'Verified Volume (PHP)', analytics.payments.verifiedVolumePhp],
+      ['Payments', 'Pending Volume (PHP)', analytics.payments.pendingVolumePhp],
+      ['Payments', 'Verified Count', analytics.payments.verifiedCount],
+      ['Payments', 'Pending Count', analytics.payments.pendingCount],
+      ['Payments', 'Average Booking Value (PHP)', analytics.payments.avgBookingValuePhp],
+      ['AI Usage (30d)', 'Total AI Requests', analytics.aiUsage.total30d],
+      ['AI Usage (30d)', 'Garden Chat Plans', analytics.aiUsage.byFeature.garden_plan],
+      ['AI Usage (30d)', 'Requirements Assist', analytics.aiUsage.byFeature.requirements_assist],
+      ['AI Usage (30d)', 'Photo Analysis', analytics.aiUsage.byFeature.photo_analysis],
+      ['AI Usage (30d)', 'Visual Concept Previews', analytics.aiUsage.byFeature.image_generation],
+      ['Trust', 'Average Rating', analytics.reviews.avgRating],
+      ['Trust', 'Visible Reviews', analytics.reviews.visibleReviews],
+      ['Trust', 'Hidden Reviews', analytics.reviews.hiddenReviews],
+      ['Trust', 'Open Reports', analytics.reports.openReports],
+      ...analytics.monthlyTrend.map((m) => ['Monthly Trend', `${m.month} (Inquiries / Bookings / Verified PHP)`, `${m.inquiries} / ${m.bookings} / ${m.verifiedVolumePhp}`]),
+      ...analytics.topCategories.map((c) => ['Top Categories', c.name, `${c.inquiryCount} inquiries · ${c.activeServices} active services`]),
+      ...analytics.topAreas.map((a) => ['Top Areas', a.area, `${a.inquiryCount} inquiries`]),
+    ]
+    const csv = rows.map((r) => r.map(esc).join(',')).join('\n')
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `hugatiera-analytics-${new Date().toISOString().slice(0, 10)}.csv`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+  }
 
   async function handleAssignClerk(event) {
     event.preventDefault()
@@ -2958,120 +3146,187 @@ function AdminDashboard({ summary, summaryLoading = false, onStatusChange, onUse
             <div className="skeleton-line" />
           </div>
         ) : (() => {
-          const totalInquiries = activity.inquiries.length
-          const openInquiries = activity.inquiries.filter((i) => i.status === 'open' || i.status === 'responded').length
-          const confirmedInquiries = activity.inquiries.filter((i) => i.status === 'confirmed' || i.status === 'accepted').length
-          const totalBookings = activity.bookings.length
-          const completedBookings = activity.bookings.filter((b) => b.status === 'completed').length
-          const activeBookings = activity.bookings.filter((b) => ['accepted', 'confirmed', 'in_progress', 'pending'].includes(b.status)).length
-          const completionRate = totalBookings > 0 ? Math.round((completedBookings / totalBookings) * 100) : 0
-
+          const f = analytics?.funnel || {
+            totalInquiries: activity.inquiries.length,
+            generalInquiries: activity.inquiries.filter((i) => i.request_type === 'general').length,
+            directInquiries: activity.inquiries.filter((i) => i.request_type !== 'general').length,
+            activeInquiries: activity.inquiries.filter((i) => i.status === 'open' || i.status === 'responded').length,
+            inAgreementInquiries: activity.inquiries.filter((i) => ['provider_selected', 'in_agreement'].includes(i.status)).length,
+            confirmedInquiries: activity.inquiries.filter((i) => i.status === 'confirmed' || i.status === 'accepted').length,
+            closedOrCancelledInquiries: 0,
+            totalQuotations: 0,
+            acceptedQuotations: 0,
+            totalAgreements: 0,
+            agreedAgreements: 0,
+            totalBookings: activity.bookings.length,
+            reservedBookings: 0,
+            bookedBookings: 0,
+            inProgressBookings: 0,
+            completedBookings: activity.bookings.filter((b) => b.status === 'completed').length,
+            cancelledBookings: activity.bookings.filter((b) => b.status === 'cancelled').length,
+            closedTransactions: 0,
+            inquiryToBookingRate: 0,
+            bookingCompletionRate: 0,
+          }
+          const pay = analytics?.payments || {
+            totalPayments: 0,
+            verifiedCount: 0,
+            pendingCount: 0,
+            rejectedCount: 0,
+            verifiedVolumePhp: 0,
+            pendingVolumePhp: 0,
+            manualCount: 0,
+            gatewayCount: 0,
+            avgBookingValuePhp: 0,
+          }
+          const usr = analytics?.users || {
+            totalUsers: summary.users.length,
+            activeUsers: summary.users.filter((u) => u.is_active).length,
+            clients: counts.clients ?? 0,
+            gardeners: counts.gardeners ?? 0,
+            approvedGardeners: counts.gardeners ?? 0,
+            pendingGardeners: pendingGardeners.length,
+            clerks: counts.clerks ?? 0,
+            admins: 1,
+            newSignups30d: 0,
+            newSignups7d: 0,
+          }
+          const ai = analytics?.aiUsage || {
+            total30d: 0,
+            last7d: 0,
+            byFeature: { garden_plan: 0, requirements_assist: 0, photo_analysis: 0, image_generation: 0 },
+          }
+          const rev = analytics?.reviews || { totalReviews: reviews.length, visibleReviews: reviews.length, hiddenReviews: 0, avgRating: 0 }
+          const rep = analytics?.reports || {
+            totalReports: reports.length,
+            openReports: reports.filter((r) => r.status === 'open' || r.status === 'reviewing').length,
+            resolvedReports: reports.filter((r) => r.status === 'resolved' || r.status === 'dismissed').length,
+          }
+          const topCats = analytics?.topCategories || []
+          const topAreas = analytics?.topAreas || []
+          const trend = analytics?.monthlyTrend || []
+          const maxTrendCount = Math.max(1, ...trend.map((m) => Math.max(m.inquiries, m.bookings)))
           const activeServices = services.filter((s) => s.is_active).length
           const activeCategories = categories.filter((c) => c.is_active).length
-          const activeAccounts = summary.users.filter((u) => u.is_active).length
-          const openReportsCount = reports.filter((r) => r.status === 'open' || r.status === 'reviewing').length
-          const resolvedReportsCount = reports.filter((r) => r.status === 'resolved' || r.status === 'dismissed').length
-
           const pct = (part, total) => (total > 0 ? Math.round((part / total) * 100) : 0)
 
           const summaryRows = [
-            {
-              metric: 'Inquiries — Open / Responded',
-              count: openInquiries,
-              total: totalInquiries,
-              note: 'Awaiting offer review or mutual agreement',
-            },
-            {
-              metric: 'Inquiries — Confirmed / Accepted',
-              count: confirmedInquiries,
-              total: totalInquiries,
-              note: 'Progressed to agreement or confirmed booking',
-            },
-            {
-              metric: 'Bookings — Completed',
-              count: completedBookings,
-              total: totalBookings,
-              note: `${completionRate}% completion rate across ${totalBookings} recent bookings`,
-            },
-            {
-              metric: 'Bookings — Active / Pending',
-              count: activeBookings,
-              total: totalBookings,
-              note: 'Scheduled or awaiting completion',
-            },
-            {
-              metric: 'Services — Active Listings',
-              count: activeServices,
-              total: services.length,
-              note: 'Published and active in catalog',
-            },
-            {
-              metric: 'Categories — Active',
-              count: activeCategories,
-              total: categories.length,
-              note: 'Available for gardener service listings',
-            },
-            {
-              metric: 'Accounts — Active',
-              count: activeAccounts,
-              total: summary.users.length,
-              note: `${counts.clients ?? 0} clients · ${counts.gardeners ?? 0} approved gardeners`,
-            },
-            {
-              metric: 'Reports — Open / Reviewing',
-              count: openReportsCount,
-              total: reports.length,
-              note: `${resolvedReportsCount} resolved or dismissed`,
-            },
+            { metric: 'Total Inquiries (General / Direct)', count: f.totalInquiries, total: f.totalInquiries, note: `${f.generalInquiries} open board · ${f.directInquiries} direct provider` },
+            { metric: 'Active Inquiries (Open / Responded)', count: f.activeInquiries, total: f.totalInquiries, note: `${f.inAgreementInquiries} currently in mutual agreement` },
+            { metric: 'Accepted Quotations', count: f.acceptedQuotations, total: f.totalQuotations, note: `${f.agreedAgreements} / ${f.totalAgreements} agreements signed by both parties` },
+            { metric: 'Confirmed Bookings Completed', count: f.completedBookings, total: f.totalBookings, note: `${f.bookingCompletionRate}% completion · ${f.closedTransactions} transactions closed` },
+            { metric: 'Verified Payments', count: pay.verifiedCount, total: pay.totalPayments, note: `${formatPHP(pay.verifiedVolumePhp)} verified · ${formatPHP(pay.pendingVolumePhp)} pending (${pay.pendingCount})` },
+            { metric: 'Active Services & Categories', count: activeServices, total: services.length, note: `${activeCategories} / ${categories.length} categories active` },
+            { metric: 'Active Accounts', count: usr.activeUsers, total: usr.totalUsers, note: `${usr.clients} clients · ${usr.approvedGardeners} approved gardeners · ${usr.clerks} clerks` },
+            { metric: 'Moderation Reports Resolved', count: rep.resolvedReports, total: rep.totalReports, note: `${rep.openReports} open/reviewing · ${rev.hiddenReviews} hidden reviews` },
           ]
 
           return (
             <>
-              <section className="admin-analytics-grid" aria-label="Platform analytics summary">
+              <div className="admin-analytics-topbar">
+                <div>
+                  <p className="eyebrow" style={{ margin: 0 }}>Database-wide intelligence</p>
+                  <h2 style={{ margin: '2px 0 0' }}>Platform KPIs &amp; performance</h2>
+                </div>
+                <div className="inline-actions">
+                  <button className="button button-outline button-sm" type="button" onClick={loadAdminData}>
+                    <RotateCcw size={14} /> Refresh metrics
+                  </button>
+                  <button className="button button-sm" type="button" disabled={!analytics} onClick={exportAnalyticsCsv}>
+                    <Download size={14} /> Export CSV report
+                  </button>
+                </div>
+              </div>
+
+              <section className="stat-grid admin-kpi-grid" aria-label="Executive KPIs">
+                <div className="stat-card stat-card-primary">
+                  <strong>{formatPHP(pay.verifiedVolumePhp)}</strong>
+                  <span>Verified volume ({pay.verifiedCount} payments)</span>
+                  <small className="admin-kpi-sub">
+                    {pay.pendingCount > 0 ? `${formatPHP(pay.pendingVolumePhp)} pending (${pay.pendingCount})` : `Avg booking ${formatPHP(pay.avgBookingValuePhp)}`}
+                  </small>
+                </div>
+                <div className="stat-card">
+                  <strong>{f.inquiryToBookingRate}%</strong>
+                  <span>Request → Booking conversion</span>
+                  <small className="admin-kpi-sub">{f.totalBookings} bookings from {f.totalInquiries} inquiries · {f.bookingCompletionRate}% completed</small>
+                </div>
+                <div className="stat-card">
+                  <strong>{ai.total30d}</strong>
+                  <span>AI requests (last 30 days)</span>
+                  <small className="admin-kpi-sub">{ai.last7d} this week · {ai.byFeature.image_generation} visual previews</small>
+                </div>
+                <div className="stat-card">
+                  <strong>{rev.avgRating > 0 ? `${rev.avgRating} ★` : '—'}</strong>
+                  <span>Avg gardener rating ({rev.visibleReviews} reviews)</span>
+                  <small className="admin-kpi-sub">+{usr.newSignups30d} new accounts (30d) · {rep.openReports} open reports</small>
+                </div>
+              </section>
+
+              {trend.length > 0 && (
+                <section className="dashboard-panel" style={{ marginBottom: '20px' }}>
+                  <div className="activity-heading">
+                    <div>
+                      <p className="eyebrow">6-month velocity</p>
+                      <h2>Monthly inquiries, bookings &amp; verified volume.</h2>
+                    </div>
+                    <div className="admin-trend-legend">
+                      <span><i className="legend-dot is-sage" /> Inquiries</span>
+                      <span><i className="legend-dot is-forest" /> Bookings</span>
+                    </div>
+                  </div>
+                  <div className="admin-trend-chart" role="img" aria-label="6-month inquiries and bookings bar chart">
+                    {trend.map((m) => (
+                      <div className="admin-trend-col" key={m.month}>
+                        <div className="admin-trend-bars">
+                          <div
+                            className="admin-trend-bar is-sage"
+                            style={{ height: `${Math.max(6, Math.round((m.inquiries / maxTrendCount) * 100))}%` }}
+                            title={`${m.label}: ${m.inquiries} inquiries`}
+                          >
+                            <span>{m.inquiries}</span>
+                          </div>
+                          <div
+                            className="admin-trend-bar is-forest"
+                            style={{ height: `${Math.max(6, Math.round((m.bookings / maxTrendCount) * 100))}%` }}
+                            title={`${m.label}: ${m.bookings} bookings`}
+                          >
+                            <span>{m.bookings}</span>
+                          </div>
+                        </div>
+                        <strong className="admin-trend-label">{m.label}</strong>
+                        <small className="admin-trend-vol">{m.verifiedVolumePhp > 0 ? formatPHP(m.verifiedVolumePhp) : '₱0'}</small>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              <section className="admin-analytics-grid" aria-label="Platform analytics breakdown">
                 <div className="dashboard-panel admin-analytics-card">
                   <div className="activity-heading">
                     <div>
-                      <p className="eyebrow">Pipeline analytics</p>
-                      <h2>Requests & bookings.</h2>
+                      <p className="eyebrow">Conversion funnel</p>
+                      <h2>Request to completion.</h2>
                     </div>
-                    <span className="panel-count">{completionRate}% completed</span>
+                    <span className="panel-count">{f.bookingCompletionRate}% completed</span>
                   </div>
                   <div className="analytics-meter-list">
                     <div className="analytics-meter-row">
-                      <div className="analytics-meter-label">
-                        <span>Active inquiries (open / responded)</span>
-                        <strong>{openInquiries} / {totalInquiries}</strong>
-                      </div>
-                      <div className="analytics-bar-track">
-                        <div className="analytics-bar-fill is-amber" style={{ width: `${pct(openInquiries, totalInquiries)}%` }} />
-                      </div>
+                      <div className="analytics-meter-label"><span>Open / responded inquiries</span><strong>{f.activeInquiries} / {f.totalInquiries}</strong></div>
+                      <div className="analytics-bar-track"><div className="analytics-bar-fill is-amber" style={{ width: `${pct(f.activeInquiries, f.totalInquiries)}%` }} /></div>
                     </div>
                     <div className="analytics-meter-row">
-                      <div className="analytics-meter-label">
-                        <span>Converted / confirmed inquiries</span>
-                        <strong>{confirmedInquiries} / {totalInquiries}</strong>
-                      </div>
-                      <div className="analytics-bar-track">
-                        <div className="analytics-bar-fill" style={{ width: `${pct(confirmedInquiries, totalInquiries)}%` }} />
-                      </div>
+                      <div className="analytics-meter-label"><span>Mutual agreements signed</span><strong>{f.agreedAgreements} / {f.totalAgreements}</strong></div>
+                      <div className="analytics-bar-track"><div className="analytics-bar-fill" style={{ width: `${pct(f.agreedAgreements, f.totalAgreements)}%` }} /></div>
                     </div>
                     <div className="analytics-meter-row">
-                      <div className="analytics-meter-label">
-                        <span>Completed bookings</span>
-                        <strong>{completedBookings} / {totalBookings}</strong>
-                      </div>
-                      <div className="analytics-bar-track">
-                        <div className="analytics-bar-fill" style={{ width: `${pct(completedBookings, totalBookings)}%` }} />
-                      </div>
+                      <div className="analytics-meter-label"><span>Confirmed paid bookings</span><strong>{f.bookedBookings} / {f.totalBookings}</strong></div>
+                      <div className="analytics-bar-track"><div className="analytics-bar-fill" style={{ width: `${pct(f.bookedBookings, f.totalBookings)}%` }} /></div>
                     </div>
                     <div className="analytics-meter-row">
-                      <div className="analytics-meter-label">
-                        <span>Upcoming / active bookings</span>
-                        <strong>{activeBookings} / {totalBookings}</strong>
-                      </div>
-                      <div className="analytics-bar-track">
-                        <div className="analytics-bar-fill is-amber" style={{ width: `${pct(activeBookings, totalBookings)}%` }} />
-                      </div>
+                      <div className="analytics-meter-label"><span>Completed &amp; closed</span><strong>{f.completedBookings} ({f.closedTransactions} closed)</strong></div>
+                      <div className="analytics-bar-track"><div className="analytics-bar-fill" style={{ width: `${pct(f.completedBookings, f.totalBookings)}%` }} /></div>
                     </div>
                   </div>
                 </div>
@@ -3079,38 +3334,27 @@ function AdminDashboard({ summary, summaryLoading = false, onStatusChange, onUse
                 <div className="dashboard-panel admin-analytics-card">
                   <div className="activity-heading">
                     <div>
-                      <p className="eyebrow">Supply health</p>
-                      <h2>Marketplace catalog.</h2>
+                      <p className="eyebrow">AI assistant &amp; payments</p>
+                      <h2>Feature &amp; channel mix.</h2>
                     </div>
-                    <Link className="text-link" to="/dashboard?tab=approvals">Manage</Link>
+                    <span className="panel-count">{ai.total30d} AI calls</span>
                   </div>
                   <div className="analytics-meter-list">
                     <div className="analytics-meter-row">
-                      <div className="analytics-meter-label">
-                        <span>Active service listings</span>
-                        <strong>{activeServices} / {services.length}</strong>
-                      </div>
-                      <div className="analytics-bar-track">
-                        <div className="analytics-bar-fill" style={{ width: `${pct(activeServices, services.length)}%` }} />
-                      </div>
+                      <div className="analytics-meter-label"><span>AI Garden Chat</span><strong>{ai.byFeature.garden_plan}</strong></div>
+                      <div className="analytics-bar-track"><div className="analytics-bar-fill" style={{ width: `${pct(ai.byFeature.garden_plan, ai.total30d)}%` }} /></div>
                     </div>
                     <div className="analytics-meter-row">
-                      <div className="analytics-meter-label">
-                        <span>Active service categories</span>
-                        <strong>{activeCategories} / {categories.length}</strong>
-                      </div>
-                      <div className="analytics-bar-track">
-                        <div className="analytics-bar-fill" style={{ width: `${pct(activeCategories, categories.length)}%` }} />
-                      </div>
+                      <div className="analytics-meter-label"><span>AI Requirements &amp; Photo Analysis</span><strong>{ai.byFeature.requirements_assist + ai.byFeature.photo_analysis}</strong></div>
+                      <div className="analytics-bar-track"><div className="analytics-bar-fill" style={{ width: `${pct(ai.byFeature.requirements_assist + ai.byFeature.photo_analysis, ai.total30d)}%` }} /></div>
                     </div>
                     <div className="analytics-meter-row">
-                      <div className="analytics-meter-label">
-                        <span>Pending gardener reviews</span>
-                        <strong>{pendingGardeners.length} waiting</strong>
-                      </div>
-                      <div className="analytics-bar-track">
-                        <div className="analytics-bar-fill is-amber" style={{ width: `${pct(pendingGardeners.length, (counts.gardeners || 0) + pendingGardeners.length)}%` }} />
-                      </div>
+                      <div className="analytics-meter-label"><span>Cloudflare Visual Previews</span><strong>{ai.byFeature.image_generation}</strong></div>
+                      <div className="analytics-bar-track"><div className="analytics-bar-fill is-amber" style={{ width: `${pct(ai.byFeature.image_generation, ai.total30d)}%` }} /></div>
+                    </div>
+                    <div className="analytics-meter-row">
+                      <div className="analytics-meter-label"><span>Payment Proofs (Manual vs Gateway)</span><strong>{pay.manualCount} / {pay.gatewayCount}</strong></div>
+                      <div className="analytics-bar-track"><div className="analytics-bar-fill" style={{ width: `${pct(pay.verifiedCount, pay.totalPayments)}%` }} /></div>
                     </div>
                   </div>
                 </div>
@@ -3118,39 +3362,33 @@ function AdminDashboard({ summary, summaryLoading = false, onStatusChange, onUse
                 <div className="dashboard-panel admin-analytics-card">
                   <div className="activity-heading">
                     <div>
-                      <p className="eyebrow">Trust & accounts</p>
-                      <h2>Safety & access.</h2>
+                      <p className="eyebrow">Zamboanga demand</p>
+                      <h2>Top categories &amp; areas.</h2>
                     </div>
-                    <Link className="text-link" to="/dashboard?tab=accounts">Accounts</Link>
+                    <Link className="text-link" to="/dashboard?tab=approvals">Catalog</Link>
                   </div>
                   <div className="analytics-meter-list">
-                    <div className="analytics-meter-row">
-                      <div className="analytics-meter-label">
-                        <span>Active user accounts</span>
-                        <strong>{activeAccounts} / {summary.users.length}</strong>
+                    {topCats.slice(0, 4).map((cat) => (
+                      <div className="analytics-meter-row" key={cat.id}>
+                        <div className="analytics-meter-label">
+                          <span>{cat.name}</span>
+                          <strong>{cat.inquiryCount} req · {cat.activeServices} svc</strong>
+                        </div>
+                        <div className="analytics-bar-track">
+                          <div className="analytics-bar-fill" style={{ width: `${pct(cat.inquiryCount, Math.max(1, topCats[0]?.inquiryCount || 1))}%` }} />
+                        </div>
                       </div>
-                      <div className="analytics-bar-track">
-                        <div className="analytics-bar-fill" style={{ width: `${pct(activeAccounts, summary.users.length)}%` }} />
+                    ))}
+                    {topAreas.length > 0 && (
+                      <div className="admin-top-areas">
+                        <small style={{ color: 'var(--muted)', fontWeight: 700, textTransform: 'uppercase', fontSize: '10.5px' }}>Top requested locations</small>
+                        <div className="inline-actions" style={{ marginTop: '6px', gap: '6px' }}>
+                          {topAreas.map((a) => (
+                            <span className="inq-hub-tag" key={a.area}>{a.area} ({a.inquiryCount})</span>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                    <div className="analytics-meter-row">
-                      <div className="analytics-meter-label">
-                        <span>Open / reviewing reports</span>
-                        <strong>{openReportsCount} / {reports.length}</strong>
-                      </div>
-                      <div className="analytics-bar-track">
-                        <div className="analytics-bar-fill is-amber" style={{ width: `${pct(openReportsCount, reports.length)}%` }} />
-                      </div>
-                    </div>
-                    <div className="analytics-meter-row">
-                      <div className="analytics-meter-label">
-                        <span>Resolved / dismissed reports</span>
-                        <strong>{resolvedReportsCount} / {reports.length}</strong>
-                      </div>
-                      <div className="analytics-bar-track">
-                        <div className="analytics-bar-fill" style={{ width: `${pct(resolvedReportsCount, reports.length)}%` }} />
-                      </div>
-                    </div>
+                    )}
                   </div>
                 </div>
               </section>
@@ -3230,26 +3468,85 @@ function AdminDashboard({ summary, summaryLoading = false, onStatusChange, onUse
                       <strong>{category.name}</strong>
                       <small>{category.is_active ? 'Active' : 'Inactive'}</small>
                     </span>
-                    <button className="table-action" type="button" onClick={() => toggleCategory(category)}>
-                      {category.is_active ? 'Deactivate' : 'Activate'}
-                    </button>
+                    <div className="inline-actions">
+                      <button className="table-action" type="button" onClick={() => toggleCategory(category)}>
+                        {category.is_active ? 'Deactivate' : 'Activate'}
+                      </button>
+                      <button
+                        className="table-action table-action-danger"
+                        type="button"
+                        onClick={() => setConfirmDeleteItem({ type: 'category', id: category.id, label: `category "${category.name}"` })}
+                      >
+                        <Trash2 size={13} /> Delete
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
             </section>
             <section className="dashboard-panel">
               <p className="eyebrow">Service listings</p>
-              <h2>Monitor marketplace content</h2>
+              <h2>Monitor &amp; edit marketplace content</h2>
+              {editingService && (
+                <form className="profile-form admin-account-edit-form" onSubmit={saveServiceEdit} style={{ marginBottom: '16px' }}>
+                  <div className="activity-heading">
+                    <h3>Edit service: {editingService.title}</h3>
+                    <button className="table-action" type="button" onClick={() => setEditingService(null)}>Cancel</button>
+                  </div>
+                  <label>Service title<input required maxLength="150" value={editingService.title} onChange={(e) => setEditingService({ ...editingService, title: e.target.value })} /></label>
+                  <div className="form-row form-row-3">
+                    <label>Category
+                      <select required value={editingService.categoryId} onChange={(e) => setEditingService({ ...editingService, categoryId: e.target.value })}>
+                        {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                      </select>
+                    </label>
+                    <label>Indicative price (₱)<input type="number" min="0" step="1" value={editingService.indicativePrice} onChange={(e) => setEditingService({ ...editingService, indicativePrice: e.target.value })} /></label>
+                    <label>Price unit<input maxLength="50" value={editingService.priceUnit} onChange={(e) => setEditingService({ ...editingService, priceUnit: e.target.value })} /></label>
+                  </div>
+                  <div className="form-row">
+                    <label>Service area<input required maxLength="150" value={editingService.serviceArea} onChange={(e) => setEditingService({ ...editingService, serviceArea: e.target.value })} /></label>
+                    <label>Workers required<input type="number" min="1" max="50" value={editingService.workersRequired} onChange={(e) => setEditingService({ ...editingService, workersRequired: e.target.value })} /></label>
+                  </div>
+                  <label>Description<textarea required rows="3" value={editingService.description} onChange={(e) => setEditingService({ ...editingService, description: e.target.value })} /></label>
+                  <button className="button" type="submit" disabled={serviceSaving}><Save size={15} /> {serviceSaving ? 'Saving...' : 'Save service'}</button>
+                </form>
+              )}
               <div className="admin-item-list">
                 {services.map((service) => (
                   <div className="admin-item" key={service.id}>
                     <span>
                       <strong>{service.title}</strong>
-                      <small>{service.gardener_name} · {service.is_active ? 'Active' : 'Inactive'}</small>
+                      <small>{service.gardener_name} · {service.category_name}{service.indicative_price != null ? ` · ${formatPHP(service.indicative_price)}` : ''} · {service.is_active ? 'Active' : 'Inactive'}</small>
                     </span>
-                    <button className="table-action" type="button" onClick={() => toggleService(service)}>
-                      {service.is_active ? 'Deactivate' : 'Activate'}
-                    </button>
+                    <div className="inline-actions">
+                      <button
+                        className="table-action"
+                        type="button"
+                        onClick={() => setEditingService({
+                          id: service.id,
+                          title: service.title || '',
+                          description: service.description || '',
+                          categoryId: String(service.category_id || categories[0]?.id || ''),
+                          indicativePrice: service.indicative_price ?? '',
+                          priceUnit: service.price_unit || 'per visit',
+                          serviceArea: service.service_area || 'Zamboanga City',
+                          workersRequired: service.workers_required || 1,
+                          isActive: Boolean(service.is_active),
+                        })}
+                      >
+                        <Pencil size={13} /> Edit
+                      </button>
+                      <button className="table-action" type="button" onClick={() => toggleService(service)}>
+                        {service.is_active ? 'Deactivate' : 'Activate'}
+                      </button>
+                      <button
+                        className="table-action table-action-danger"
+                        type="button"
+                        onClick={() => setConfirmDeleteItem({ type: 'service', id: service.id, label: `service "${service.title}"` })}
+                      >
+                        <Trash2 size={13} /> Delete
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -3381,6 +3678,13 @@ function AdminDashboard({ summary, summaryLoading = false, onStatusChange, onUse
                       <button className="table-action" type="button" onClick={() => togglePricingAddon(addon)}>
                         {addon.is_active ? 'Disable' : 'Enable'}
                       </button>
+                      <button
+                        className="table-action table-action-danger"
+                        type="button"
+                        onClick={() => setConfirmDeleteItem({ type: 'addon', id: addon.id, label: `pricing item "${addon.name}"` })}
+                      >
+                        <Trash2 size={13} /> Delete
+                      </button>
                     </div>
                   </div>
                 ))}
@@ -3389,46 +3693,97 @@ function AdminDashboard({ summary, summaryLoading = false, onStatusChange, onUse
           </div>
         )}
 
-        {activeTab === 'activity' && (
-          <section className="dashboard-panel user-management" id="admin-activity">
-            <p className="eyebrow">Activity</p>
-            <h2>Inquiries and bookings</h2>
-            <div className="admin-activity-grid">
-              <div className="admin-activity-column">
-                <div className="admin-activity-colhead">
-                  <h3>Recent inquiries</h3>
-                  <span className="panel-count">{activity.inquiries.length}</span>
+        {activeTab === 'activity' && (() => {
+          const actQ = activitySearch.trim().toLowerCase()
+          const filteredInquiries = !actQ ? activity.inquiries : activity.inquiries.filter((i) =>
+            `${i.subject || ''} ${i.client_name || ''} ${i.gardener_name || ''} ${i.status || ''}`.toLowerCase().includes(actQ),
+          )
+          const filteredBookings = !actQ ? activity.bookings : activity.bookings.filter((b) =>
+            `${b.service_title || ''} ${b.client_name || ''} ${b.gardener_name || ''} ${b.status || ''}`.toLowerCase().includes(actQ),
+          )
+          return (
+            <section className="dashboard-panel user-management" id="admin-activity">
+              <div className="activity-heading">
+                <div>
+                  <p className="eyebrow">Activity &amp; intervention</p>
+                  <h2>Inquiries and bookings</h2>
                 </div>
-                {activity.inquiries.length === 0 && <p className="form-note">No inquiries recorded yet.</p>}
-                {activity.inquiries.slice(0, 20).map((item) => (
-                  <Link className="admin-activity-row admin-activity-link" to={`/inquiries/${item.id}`} key={item.id}>
-                    <div>
-                      <strong>{item.subject}</strong>
-                      <span>{item.client_name} → {item.gardener_name}</span>
-                    </div>
-                    <span className={getStatusBadgeClass(item.status)}>{formatStatusLabel(item.status)}</span>
-                  </Link>
-                ))}
+                <label className="admin-accounts-search" style={{ maxWidth: '280px' }}>
+                  <Search size={15} aria-hidden="true" />
+                  <input
+                    type="search"
+                    aria-label="Filter inquiries and bookings"
+                    placeholder="Filter by title, client, status..."
+                    value={activitySearch}
+                    onChange={(e) => setActivitySearch(e.target.value)}
+                  />
+                </label>
               </div>
-              <div className="admin-activity-column">
-                <div className="admin-activity-colhead">
-                  <h3>Recent bookings</h3>
-                  <span className="panel-count">{activity.bookings.length}</span>
-                </div>
-                {activity.bookings.length === 0 && <p className="form-note">No bookings recorded yet.</p>}
-                {activity.bookings.slice(0, 20).map((item) => (
-                  <div className="admin-activity-row" key={item.id}>
-                    <div>
-                      <strong>{item.service_title || 'Service booking'}</strong>
-                      <span>{item.client_name} → {item.gardener_name}</span>
-                    </div>
-                    <span className={getStatusBadgeClass(item.status)}>{formatStatusLabel(item.status)}</span>
+              <div className="admin-activity-grid">
+                <div className="admin-activity-column">
+                  <div className="admin-activity-colhead">
+                    <h3>Inquiries</h3>
+                    <span className="panel-count">{filteredInquiries.length}</span>
                   </div>
-                ))}
+                  {filteredInquiries.length === 0 && <p className="form-note">No matching inquiries.</p>}
+                  {filteredInquiries.slice(0, 40).map((item) => {
+                    const canForceCancel = !['confirmed', 'cancelled', 'closed'].includes(item.status)
+                    return (
+                      <div className="admin-activity-row" key={item.id}>
+                        <Link className="admin-activity-link" to={`/inquiries/${item.id}`} style={{ flex: 1, minWidth: 0, textDecoration: 'none', color: 'inherit' }}>
+                          <strong>{item.subject}</strong>
+                          <span>{item.client_name} → {item.gardener_name}</span>
+                        </Link>
+                        <div className="inline-actions" style={{ gap: '6px' }}>
+                          <span className={getStatusBadgeClass(item.status)}>{formatStatusLabel(item.status)}</span>
+                          {canForceCancel && (
+                            <button
+                              type="button"
+                              className="table-action table-action-danger"
+                              onClick={() => { setCancelTarget({ type: 'inquiry', id: item.id, label: item.subject }); setCancelReason('') }}
+                            >
+                              Cancel
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+                <div className="admin-activity-column">
+                  <div className="admin-activity-colhead">
+                    <h3>Bookings</h3>
+                    <span className="panel-count">{filteredBookings.length}</span>
+                  </div>
+                  {filteredBookings.length === 0 && <p className="form-note">No matching bookings.</p>}
+                  {filteredBookings.slice(0, 40).map((item) => {
+                    const canForceCancel = !['completed', 'cancelled', 'declined'].includes(item.status)
+                    return (
+                      <div className="admin-activity-row" key={item.id}>
+                        <div>
+                          <strong>{item.service_title || 'Service booking'}</strong>
+                          <span>{item.client_name} → {item.gardener_name}</span>
+                        </div>
+                        <div className="inline-actions" style={{ gap: '6px' }}>
+                          <span className={getStatusBadgeClass(item.status)}>{formatStatusLabel(item.status)}</span>
+                          {canForceCancel && (
+                            <button
+                              type="button"
+                              className="table-action table-action-danger"
+                              onClick={() => { setCancelTarget({ type: 'booking', id: item.id, label: item.service_title || 'Service booking' }); setCancelReason('') }}
+                            >
+                              Cancel
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
               </div>
-            </div>
-          </section>
-        )}
+            </section>
+          )
+        })()}
 
         {activeTab === 'reports' && (() => {
           const reportStatuses = ['all', 'open', 'reviewing', 'resolved', 'dismissed']
@@ -3436,56 +3791,106 @@ function AdminDashboard({ summary, summaryLoading = false, onStatusChange, onUse
             ? reports
             : reports.filter((r) => r.status === reportFilter)
           return (
-            <section className="dashboard-panel user-management" id="admin-reports">
-              <div className="activity-heading">
-                <div>
-                  <p className="eyebrow">Reports</p>
-                  <h2>Review reported content</h2>
-                </div>
-                <span className="panel-count">{filteredReports.length} of {reports.length}</span>
-              </div>
-              {reports.length > 0 && (
-                <div className="booking-filter-bar" role="tablist" aria-label="Filter reports by status" style={{ marginBottom: '14px' }}>
-                  {reportStatuses.map((key) => {
-                    const count = key === 'all' ? reports.length : reports.filter((r) => r.status === key).length
-                    return (
-                      <button
-                        key={key}
-                        type="button"
-                        role="tab"
-                        aria-selected={reportFilter === key}
-                        className={`booking-filter-pill${reportFilter === key ? ' is-active' : ''}`}
-                        onClick={() => setReportFilter(key)}
-                      >
-                        <span>{key === 'all' ? 'All' : formatStatusLabel(key)}</span>
-                        <span className="booking-filter-count">{count}</span>
-                      </button>
-                    )
-                  })}
-                </div>
-              )}
-              <div className="admin-item-list">
-                {reports.length === 0 && <p className="form-note">No reports have been submitted.</p>}
-                {reports.length > 0 && filteredReports.length === 0 && (
-                  <p className="form-note">No reports with status &ldquo;{formatStatusLabel(reportFilter)}&rdquo;.</p>
-                )}
-                {filteredReports.map((report) => (
-                  <div className="admin-item admin-report" key={report.id}>
-                    <span>
-                      <strong>{report.reason}</strong>
-                      <small>{report.reporter_name} · <span className={getStatusBadgeClass(report.status)}>{formatStatusLabel(report.status)}</span></small>
-                      {report.details && <em>{report.details}</em>}
-                    </span>
-                    <select aria-label={`Status for report ${report.id}`} value={report.status} onChange={(event) => updateReport(report.id, event.target.value)}>
-                      <option value="open" disabled>Open</option>
-                      <option value="reviewing">Reviewing</option>
-                      <option value="resolved">Resolved</option>
-                      <option value="dismissed">Dismissed</option>
-                    </select>
+            <>
+              <section className="dashboard-panel user-management" id="admin-reports">
+                <div className="activity-heading">
+                  <div>
+                    <p className="eyebrow">Reports</p>
+                    <h2>Review reported content</h2>
                   </div>
-                ))}
-              </div>
-            </section>
+                  <span className="panel-count">{filteredReports.length} of {reports.length}</span>
+                </div>
+                {reports.length > 0 && (
+                  <div className="booking-filter-bar" role="tablist" aria-label="Filter reports by status" style={{ marginBottom: '14px' }}>
+                    {reportStatuses.map((key) => {
+                      const count = key === 'all' ? reports.length : reports.filter((r) => r.status === key).length
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          role="tab"
+                          aria-selected={reportFilter === key}
+                          className={`booking-filter-pill${reportFilter === key ? ' is-active' : ''}`}
+                          onClick={() => setReportFilter(key)}
+                        >
+                          <span>{key === 'all' ? 'All' : formatStatusLabel(key)}</span>
+                          <span className="booking-filter-count">{count}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+                <div className="admin-item-list">
+                  {reports.length === 0 && <p className="form-note">No reports have been submitted.</p>}
+                  {reports.length > 0 && filteredReports.length === 0 && (
+                    <p className="form-note">No reports with status &ldquo;{formatStatusLabel(reportFilter)}&rdquo;.</p>
+                  )}
+                  {filteredReports.map((report) => (
+                    <div className="admin-item admin-report" key={report.id}>
+                      <span>
+                        <strong>{report.reason}</strong>
+                        <small>{report.reporter_name} · <span className={getStatusBadgeClass(report.status)}>{formatStatusLabel(report.status)}</span></small>
+                        {report.details && <em>{report.details}</em>}
+                      </span>
+                      <div className="inline-actions" style={{ gap: '8px' }}>
+                        <select aria-label={`Status for report ${report.id}`} value={report.status} onChange={(event) => updateReport(report.id, event.target.value)}>
+                          <option value="open" disabled>Open</option>
+                          <option value="reviewing">Reviewing</option>
+                          <option value="resolved">Resolved</option>
+                          <option value="dismissed">Dismissed</option>
+                        </select>
+                        <button
+                          type="button"
+                          className="table-action table-action-danger"
+                          onClick={() => setConfirmDeleteItem({ type: 'report', id: report.id, label: `report "${report.reason}"` })}
+                        >
+                          <Trash2 size={13} /> Delete
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <section className="dashboard-panel user-management" id="admin-reviews">
+                <div className="activity-heading">
+                  <div>
+                    <p className="eyebrow">Reviews moderation</p>
+                    <h2>Manage published client reviews</h2>
+                  </div>
+                  <span className="panel-count">{reviews.length} total</span>
+                </div>
+                <div className="admin-item-list">
+                  {reviews.length === 0 && <p className="form-note">No client reviews submitted yet.</p>}
+                  {reviews.map((revItem) => (
+                    <div className="admin-item admin-report" key={revItem.id}>
+                      <span>
+                        <strong>{revItem.rating} ★ — {revItem.gardener_name}</strong>
+                        <small>
+                          By {revItem.client_name}{revItem.service_title ? ` · ${revItem.service_title}` : ''} ·{' '}
+                          <span className={`status-badge ${revItem.is_visible ? 'status-confirmed' : 'status-cancelled'}`}>
+                            {revItem.is_visible ? 'Visible' : 'Hidden'}
+                          </span>
+                        </small>
+                        {revItem.review_text && <em>{revItem.review_text}</em>}
+                      </span>
+                      <div className="inline-actions" style={{ gap: '8px' }}>
+                        <button type="button" className="table-action" onClick={() => toggleReviewVisibility(revItem)}>
+                          {revItem.is_visible ? <><EyeOff size={13} /> Hide</> : <><Eye size={13} /> Restore</>}
+                        </button>
+                        <button
+                          type="button"
+                          className="table-action table-action-danger"
+                          onClick={() => setConfirmDeleteItem({ type: 'review', id: revItem.id, label: `review by ${revItem.client_name}` })}
+                        >
+                          <Trash2 size={13} /> Delete
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            </>
           )
         })()}
 
@@ -3515,8 +3920,60 @@ function AdminDashboard({ summary, summaryLoading = false, onStatusChange, onUse
                   <p className="eyebrow">Account management</p>
                   <h2>Manage accounts</h2>
                 </div>
-                <span className="panel-count">{filteredUsers.length} of {summary.users.length}</span>
+                <div className="inline-actions">
+                  <span className="panel-count">{filteredUsers.length} of {summary.users.length}</span>
+                  <button
+                    type="button"
+                    className="button button-sm"
+                    onClick={() => { setCreateAccountOpen((open) => !open); setAdminError('') }}
+                  >
+                    {createAccountOpen ? <><X size={14} /> Close form</> : <><UserPlus size={14} /> Create account</>}
+                  </button>
+                </div>
               </div>
+
+              {createAccountOpen && (
+                <form className="profile-form admin-account-edit-form" onSubmit={submitCreateAccount} style={{ marginBottom: '18px' }}>
+                  <div className="activity-heading">
+                    <h3>Create new user account</h3>
+                    <button className="table-action" type="button" onClick={() => setCreateAccountOpen(false)}>Cancel</button>
+                  </div>
+                  <div className="form-row form-row-3">
+                    <label>First name<input required maxLength="100" value={createAccountForm.firstName} onChange={(e) => setCreateAccountForm({ ...createAccountForm, firstName: e.target.value })} /></label>
+                    <label>Middle name <span className="label-note">(Optional)</span><input maxLength="100" value={createAccountForm.middleName} onChange={(e) => setCreateAccountForm({ ...createAccountForm, middleName: e.target.value })} /></label>
+                    <label>Last name<input required maxLength="100" value={createAccountForm.lastName} onChange={(e) => setCreateAccountForm({ ...createAccountForm, lastName: e.target.value })} /></label>
+                  </div>
+                  <div className="form-row form-row-3">
+                    <label>Email<input type="email" required maxLength="255" value={createAccountForm.email} onChange={(e) => setCreateAccountForm({ ...createAccountForm, email: e.target.value })} /></label>
+                    <label>Temporary password <span className="label-note">(8+ chars)</span><input type="password" required minLength="8" maxLength="72" value={createAccountForm.password} onChange={(e) => setCreateAccountForm({ ...createAccountForm, password: e.target.value })} /></label>
+                    <label>Role
+                      <select value={createAccountForm.role} onChange={(e) => setCreateAccountForm({ ...createAccountForm, role: e.target.value })}>
+                        <option value="client">Client</option>
+                        <option value="gardener">Gardener</option>
+                        <option value="clerk">Clerk (Staff)</option>
+                        <option value="administrator">Administrator</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div className="form-row">
+                    <label>Mobile number <span className="label-note">(Optional)</span><input type="tel" maxLength="30" placeholder="0917 123 4567" value={createAccountForm.phone} onChange={(e) => setCreateAccountForm({ ...createAccountForm, phone: e.target.value })} /></label>
+                    {createAccountForm.role === 'gardener' ? (
+                      <label>Business name <span className="label-note">(Optional)</span><input maxLength="150" placeholder="e.g., GreenThumb Zamboanga" value={createAccountForm.businessName} onChange={(e) => setCreateAccountForm({ ...createAccountForm, businessName: e.target.value })} /></label>
+                    ) : (
+                      <label>Service area / Address <span className="label-note">(Optional)</span><input maxLength="255" placeholder="Zamboanga City" value={createAccountForm.address || ''} onChange={(e) => setCreateAccountForm({ ...createAccountForm, address: e.target.value })} /></label>
+                    )}
+                  </div>
+                  {createAccountForm.role === 'gardener' && (
+                    <label className="notif-unread-toggle" style={{ width: 'fit-content' }}>
+                      <input type="checkbox" checked={createAccountForm.isApproved} onChange={(e) => setCreateAccountForm({ ...createAccountForm, isApproved: e.target.checked })} />
+                      <span>Approve gardener profile immediately</span>
+                    </label>
+                  )}
+                  <button className="button" type="submit" disabled={accountSaving}>
+                    <UserPlus size={15} /> {accountSaving ? 'Creating...' : 'Create account'}
+                  </button>
+                </form>
+              )}
 
               <div className="admin-accounts-toolbar">
                 <label className="admin-accounts-search">
@@ -3830,6 +4287,66 @@ function AdminDashboard({ summary, summaryLoading = false, onStatusChange, onUse
             </form>
           )}
         </Modal>
+
+        <Modal
+          open={Boolean(confirmDeleteItem)}
+          onClose={() => { if (!accountSaving) setConfirmDeleteItem(null) }}
+          closeDisabled={accountSaving}
+          eyebrow="Confirm deletion"
+          title={`Delete ${confirmDeleteItem?.label || 'item'}?`}
+        >
+          {confirmDeleteItem && (
+            <>
+              <p className="field-note">
+                This permanently removes {confirmDeleteItem.label}. Records referenced by existing inquiries or bookings are automatically protected and cannot be deleted.
+              </p>
+              <div className="gateway-demo-actions">
+                <button type="button" className="button button-danger" disabled={accountSaving} onClick={executeConfirmedDelete}>
+                  {accountSaving ? 'Deleting...' : 'Yes, delete'}
+                </button>
+                <button type="button" className="table-action" disabled={accountSaving} onClick={() => setConfirmDeleteItem(null)}>
+                  Cancel
+                </button>
+              </div>
+            </>
+          )}
+        </Modal>
+
+        <Modal
+          open={Boolean(cancelTarget)}
+          onClose={() => { if (!cancelBusy) { setCancelTarget(null); setCancelReason('') } }}
+          closeDisabled={cancelBusy}
+          eyebrow="Admin intervention"
+          title={`Force-cancel ${cancelTarget?.type || 'record'}?`}
+        >
+          {cancelTarget && (
+            <form className="profile-form" onSubmit={submitAdminForceCancel}>
+              <p className="field-note">
+                Force-cancelling <strong>{cancelTarget.label}</strong> preserves the audit trail and notifies both client and gardener with your administrative reason.
+              </p>
+              <label>
+                Administrative reason <span className="label-note">(Required, 5–300 chars)</span>
+                <textarea
+                  required
+                  minLength="5"
+                  maxLength="300"
+                  rows="3"
+                  placeholder="e.g., Duplicate request confirmed with both parties, or unresolved dispute."
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                />
+              </label>
+              <div className="gateway-demo-actions">
+                <button type="submit" className="button button-danger" disabled={cancelBusy || cancelReason.trim().length < 5}>
+                  {cancelBusy ? 'Cancelling...' : 'Confirm force-cancel'}
+                </button>
+                <button type="button" className="table-action" disabled={cancelBusy} onClick={() => { setCancelTarget(null); setCancelReason('') }}>
+                  Back
+                </button>
+              </div>
+            </form>
+          )}
+        </Modal>
       </section>
     </main>
   )
@@ -3898,6 +4415,13 @@ export default function DashboardPage({ profileView = false }) {
     } catch (statusError) { setError(statusError.message) }
   }
 
+  function handleUserCreated(createdUser) {
+    setSummary((current) => ({
+      ...current,
+      users: [createdUser, ...current.users],
+    }))
+  }
+
   function handleUserUpdated(updatedUser) {
     setSummary((current) => ({
       ...current,
@@ -3913,7 +4437,7 @@ export default function DashboardPage({ profileView = false }) {
   }
 
   if (error) return <main className="dashboard-page"><AppSidebar /><section className="container dashboard-content"><div className="form-error" role="alert">{error}</div></section></main>
-  if (user.role === 'administrator') return <AdminDashboard summary={summary} summaryLoading={summaryLoading} onStatusChange={changeStatus} onUserUpdated={handleUserUpdated} onUserDeleted={handleUserDeleted} activeTab={activeTab} />
+  if (user.role === 'administrator') return <AdminDashboard summary={summary} summaryLoading={summaryLoading} onStatusChange={changeStatus} onUserCreated={handleUserCreated} onUserUpdated={handleUserUpdated} onUserDeleted={handleUserDeleted} activeTab={activeTab} />
   if (user.role === 'clerk') {
     if (activeTab === 'profile') {
       const form = profileData.form || initialProfile
