@@ -46,7 +46,7 @@ HugaTiera is a **services marketplace and coordination platform**, not an e-comm
   - Provider Decision-Support View displays client-reviewed AI summaries, photo descriptions, untouched original site photos, and clearly badged AI concept previews to evaluating gardeners.
 - **Role-Specific Dashboards, Messaging, Notifications & Admin Moderation (`Phases 10–14` & `ISS-02`–`ISS-08`):**
   - Tabbed Client and Gardener dashboards (`Overview` vs `Profile & Settings` — `ISS-05`).
-  - Administrator dashboard with live `open / total` inquiry and `completed / total` booking metrics (`ISS-06`), pending gardener approval queue, account activation toggles, category/service moderation, unassigned Case 1 activity monitoring (`ISS-02`), and report resolution.
+  - Administrator dashboard with real-DB Analytics KPIs (`GET /api/admin/analytics`), 6-month velocity bar chart, CSV export, live `open / total` inquiry and `completed / total` booking metrics (`ISS-06`), pending gardener approval queue, full user/category/pricing-addon/service CRUD (create, edit, activate/deactivate, FK-protected delete), unassigned Case 1 activity monitoring (`ISS-02`) with safe audit-reason force-cancellation, report resolution/deletion, and client review moderation (hide/restore/delete).
   - In-app 1-to-1 conversations (gated on Case 1 until a gardener holds an active offer), unread notification routing badges, and human-readable workflow status badges (`ISS-08`).
 
 ---
@@ -63,7 +63,7 @@ HugaTiera is a **services marketplace and coordination platform**, not an e-comm
 | **Image Processing** | Multer + Sharp | `multer` `^2.5.0`, `sharp` `^0.35.5` (validation, resize, EXIF/GPS stripping across avatars, covers, portfolios, receipts, request photos) |
 | **AI & Matching** | Google Gemini + Cloudflare Workers AI + Smart Matching | Gemini (`gemini-3.5-flash-lite` / `gemini-3.8-flash` SSE streaming & vision) \| Cloudflare Workers AI (`@cf/black-forest-labs/flux-2-klein-4b` photo editing, feature-flagged) \| Barangay proximity & conduct scoring |
 | **Payments** | PayMongo Checkout + Sandbox/Demo | PayMongo Checkout API (when `PAYMONGO_SECRET_KEY` is set) + built-in Sandbox/Demo mode & manual receipt proofs |
-| **Testing & Linting** | Node.js Test Runner + ESLint | `node --test` (`83/83` automated backend tests across 16 suites), `eslint` `^10.14.0` |
+| **Testing & Linting** | Node.js Test Runner + ESLint | `node --test` (`88/88` automated backend tests across 17 suites), `eslint` `^10.14.0` |
 
 ---
 
@@ -211,12 +211,13 @@ npm --prefix frontend run lint
 npm --prefix frontend run build
 ```
 
-### 8.3 Automated Backend Test Suites (16 Suites / `83` Tests)
+### 8.3 Automated Backend Test Suites (17 Suites / `88` Tests)
 All automated backend test suites run sequentially against the dedicated test database **`hugatiera_db_migration_test`** (`DB_NAME=hugatiera_db_migration_test`) so `hugatiera_db` is never modified:
 ```powershell
 $env:DB_NAME="hugatiera_db_migration_test"
 node --test --test-concurrency=1 `
   backend/tests/integration.test.js `
+  backend/tests/adminAnalyticsAndCrud.test.js `
   backend/tests/avatarsServicesAdmin.test.js `
   backend/tests/registrationBasicInfo.test.js `
   backend/tests/inquiryPriceEstimator.test.js `
