@@ -1,6 +1,6 @@
 # HugaTiera — Frontend Application (`frontend/`)
 
-The React 19 + Vite 8 single-page application for **HugaTiera**, providing public service discovery, a 2-card 3-step registration wizard, role-specific Client, Gardener (with built-in Client mode switcher, Schedule Calendar, and **My Clerks** panel), Assigned Clerk (`ClerkDashboard`), and Administrator dashboards, Smart AI recommendations with live category dropdown filtering, a simplified **2-step Case 1 & Case 2 service request flow** with 1-tap yard size presets & auto-priced smart material bundles, a single-view **Gardener Quick Response** quote card with 1-click estimate auto-fill, versioned mutual agreements with 1-tap deposit presets (`0%` / `30%` / `50%` / `100%`), a 2-column sticky booking & payment workspace (PayMongo / Sandbox / manual proof), redesigned messaging & notifications, and the AI Garden Planning Assistant (streaming chat + Cloudflare Visual Garden Preview photo editing).
+The React 19 + Vite 8 single-page application for **HugaTiera**, featuring the unified Botanical Dark Forest UI (`botanical.css`, `BotanicalIllustrations.jsx`, `ClientGardener.css`) across Client, Gardener, and Assigned Clerk (`ClerkDashboard`) workspaces, 5-tab mobile bottom navigation bars, public service discovery, a 2-card 3-step registration wizard, Smart AI recommendations with live category dropdown filtering, a simplified **2-step Case 1 & Case 2 service request flow** with 1-tap yard size presets & auto-priced smart material bundles, a single-view **Gardener Quick Response** quote card with 1-click estimate auto-fill, versioned mutual agreements with 1-tap deposit presets (`0%` / `30%` / `50%` / `100%`), a 2-column sticky booking & payment workspace (PayMongo / Sandbox / manual proof), redesigned messaging & notifications, an upgraded Administrator Dashboard with real-DB Analytics KPIs, 6-month velocity chart, CSV export, and full safe CRUD, and the Gemini-style multi-chat AI Garden Planning Assistant (streaming chat + Cloudflare Visual Garden Preview photo editing).
 
 ---
 
@@ -51,6 +51,7 @@ frontend/
 │   ├── components/
 │   │   ├── AiAssistantWidget.jsx
 │   │   ├── AppSidebar.jsx
+│   │   ├── BotanicalIllustrations.jsx
 │   │   ├── ClerkDashboard.jsx
 │   │   ├── ErrorBoundary.jsx
 │   │   ├── GardenerClerksPanel.jsx
@@ -89,6 +90,8 @@ frontend/
 │   │   ├── requestImages.js
 │   │   ├── reviews.js
 │   │   └── services.js
+│   ├── styles/
+│   │   └── botanical.css
 │   ├── utils/
 │   │   ├── currency.js
 │   │   └── zamboangaAddress.js
