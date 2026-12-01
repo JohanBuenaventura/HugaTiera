@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, Leaf, MapPin, Search } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import AppSidebar from '../components/AppSidebar'
-import { EmptyGardenIllustration, GardenPlanningIllustration, PottedPlantIllustration } from '../components/BotanicalIllustrations'
 import { useAuth } from '../hooks/useAuth'
 import { servicesApi } from '../services/services'
 import { ZAMBOANGA_BARANGAYS } from '../utils/zamboangaAddress'
@@ -76,18 +75,10 @@ export default function ServicesPage() {
     <main className={`marketplace-page${user ? ' protected-page' : ''}${['client', 'gardener', 'clerk'].includes(user?.role) ? ' member-workspace' : ''}`} data-workspace={user?.role || 'public'}>
       {user ? <AppSidebar /> : <PublicHeader />}
       <section className="container marketplace-content">
-        <div className="botanical-hero-banner">
-          <div>
-            <p className="eyebrow">Explore local help</p>
-            <h1>Gardening services for your space.</h1>
-            <p>
-              Search active services from approved gardeners in Zamboanga City. Browse provider portfolios or start with an inquiry.
-            </p>
-          </div>
-          <div className="botanical-hero-art">
-            <GardenPlanningIllustration />
-          </div>
-        </div>
+        <h1>Gardening services for your space.</h1>
+        <p className="marketplace-lead">
+          Search active services from approved gardeners in Zamboanga City. Browse provider portfolios or start with an inquiry.
+        </p>
 
         <form className="marketplace-filters" role="search" aria-label="Filter gardening services" onSubmit={(event) => event.preventDefault()}>
           <label className="search-field">
@@ -128,10 +119,8 @@ export default function ServicesPage() {
           </div>
         )}
         {!loading && !error && services.length === 0 && (
-          <div className="botanical-empty-state" role="status">
-            <EmptyGardenIllustration />
-            <strong>No matching services yet</strong>
-            <p>Try another keyword or category, or check back after more gardeners in Zamboanga City are approved.</p>
+          <div className="empty-state" role="status">
+            No approved services match your search yet. Try another keyword or category, or check back after more gardeners are approved.
           </div>
         )}
         {!loading && (
@@ -156,7 +145,7 @@ export default function ServicesPage() {
         )}
 
         <div className="marketplace-grid marketplace-card-grid">
-          {services.map((service, idx) => {
+          {services.map((service) => {
             const coverUrl = service.image_path
               ? servicesApi.serviceImageUrl(service.id)
               : (service.first_portfolio_id ? servicesApi.imageUrl(service.first_portfolio_id) : null)
@@ -167,11 +156,8 @@ export default function ServicesPage() {
                   {coverUrl ? (
                     <img src={coverUrl} alt={`${service.title} by ${gardenerName}`} loading="lazy" />
                   ) : (
-                    <div className="marketplace-card-placeholder" aria-hidden="true" style={{ padding: '10px' }}>
-                      <div style={{ width: '92px', height: '92px' }}>
-                        <PottedPlantIllustration variant={idx % 2 === 0 ? 'monstera' : 'orange'} />
-                      </div>
-                      <span>{service.category_name}</span>
+                    <div className="marketplace-card-placeholder" aria-hidden="true">
+                      <Leaf size={26} />
                     </div>
                   )}
                   <span className="category-pill media-badge">{service.category_name}</span>

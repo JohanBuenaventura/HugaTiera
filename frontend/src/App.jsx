@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -18,19 +18,13 @@ import {
   X,
 } from 'lucide-react'
 import './App.css'
-import './App.css'
 import './ClientGardener.css'
-import './styles/botanical.css'
 import editorialAbout from './assets/editorial-about.jpg'
 import editorialFeature from './assets/editorial-feature.jpg'
 import editorialProcess1 from './assets/editorial-process-1.jpg'
 import editorialProcess2 from './assets/editorial-process-2.jpg'
 import editorialProcess4 from './assets/editorial-process-4.jpg'
-import {
-  GardenPlanningIllustration,
-  GardenerCareIllustration,
-  WelcomeBotanicalScene,
-} from './components/BotanicalIllustrations'
+import editorialWhy from './assets/editorial-why.jpg'
 import { AuthProvider } from './context/AuthContext'
 import ErrorBoundary from './components/ErrorBoundary'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -162,19 +156,9 @@ function HomePage() {
   const [featuredServices, setFeaturedServices] = useState([])
   const [recentReviews, setRecentReviews] = useState([])
   const [categoryMap, setCategoryMap] = useState({})
-  const [navTransition, setNavTransition] = useState('')
   const { user } = useAuth()
-  const navigate = useNavigate()
 
   const closeMenu = () => setMenuOpen(false)
-
-  function handleAuthLink(event, targetPath, mode) {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    event.preventDefault()
-    closeMenu()
-    setNavTransition(mode)
-    setTimeout(() => navigate(targetPath), 320)
-  }
 
   useEffect(() => {
     let active = true
@@ -203,22 +187,8 @@ function HomePage() {
 
   return (
     <div className="landing-home" id="top">
-      {navTransition && (
-        <div className="workspace-switch-overlay" role="status" aria-live="polite">
-          <div className="workspace-switch-card">
-            <div className="auth-login-badge" aria-hidden="true">
-              <Leaf size={24} />
-            </div>
-            <h2>{navTransition === 'register' ? 'Opening Registration' : 'Opening Sign In'}</h2>
-            <p className="muted">Preparing your HugaTiera garden portal...</p>
-            <div className="auth-login-progress auth-login-progress-fast" aria-hidden="true">
-              <span />
-            </div>
-          </div>
-        </div>
-      )}
       <a className="skip-link visually-hidden" href="#main-content">Skip to main content</a>
-      <header className="landing-header botanical-landing-header">
+      <header className="landing-header">
         <div className="landing-container landing-nav">
           <Logo to={user ? '/dashboard' : '/'} />
           <button
@@ -242,8 +212,8 @@ function HomePage() {
                 </Link>
               ) : (
                 <>
-                  <Link className="landing-btn landing-btn-ghost" to="/login" onClick={(e) => handleAuthLink(e, '/login', 'login')}>Sign in</Link>
-                  <Link className="landing-btn landing-btn-amber" to="/register" onClick={(e) => handleAuthLink(e, '/register', 'register')}>
+                  <Link className="landing-btn landing-btn-ghost" to="/login" onClick={closeMenu}>Sign in</Link>
+                  <Link className="landing-btn landing-btn-amber" to="/register" onClick={closeMenu}>
                     Get started <ArrowUpRight size={15} />
                   </Link>
                 </>
@@ -257,8 +227,8 @@ function HomePage() {
               </Link>
             ) : (
               <>
-                <Link className="landing-nav-signin" to="/login" onClick={(e) => handleAuthLink(e, '/login', 'login')}>Sign in</Link>
-                <Link className="landing-btn landing-btn-amber" to="/register" onClick={(e) => handleAuthLink(e, '/register', 'register')}>
+                <Link className="landing-nav-signin" to="/login" onClick={closeMenu}>Sign in</Link>
+                <Link className="landing-btn landing-btn-amber" to="/register" onClick={closeMenu}>
                   Get started <ArrowUpRight size={15} />
                 </Link>
               </>
@@ -268,47 +238,12 @@ function HomePage() {
       </header>
 
       <main id="main-content" tabIndex={-1}>
-        <section className="landing-hero botanical-landing-hero">
-          <div className="botanical-hero-leaves" aria-hidden="true">
-            <Leaf className="botanical-hero-leaf" size={20} />
-            <Leaf className="botanical-hero-leaf" size={20} />
-            <Sprout className="botanical-hero-leaf" size={26} />
-            <Leaf className="botanical-hero-leaf" size={22} />
-            <Leaf className="botanical-hero-leaf" size={19} />
-            <Sprout className="botanical-hero-leaf" size={22} />
-            <Leaf className="botanical-hero-leaf" size={26} />
-            <Leaf className="botanical-hero-leaf" size={18} />
-            <Leaf className="botanical-hero-leaf" size={23} />
-            <Sprout className="botanical-hero-leaf" size={20} />
-            <Leaf className="botanical-hero-leaf" size={25} />
-            <Leaf className="botanical-hero-leaf" size={21} />
-            <Leaf className="botanical-hero-leaf" size={19} />
-            <Sprout className="botanical-hero-leaf" size={24} />
-            <Leaf className="botanical-hero-leaf" size={22} />
-            <Leaf className="botanical-hero-leaf" size={20} />
-            {[1, 2, 3, 4].map((beeIndex) => (
-              <svg
-                key={`bee-${beeIndex}`}
-                className={`botanical-hero-bee bee-${beeIndex}`}
-                viewBox="0 0 28 24"
-                width="24"
-                height="20"
-                fill="none"
-              >
-                <ellipse className="bee-wing" cx="11" cy="7" rx="5" ry="3.5" fill="rgba(255,255,255,0.75)" />
-                <ellipse className="bee-wing" cx="17" cy="7.5" rx="4.5" ry="3" fill="rgba(255,255,255,0.65)" />
-                <ellipse cx="14" cy="14" rx="7" ry="4.8" fill="#E39D46" />
-                <path d="M11.5 9.6v8.8M15.2 9.4v9.2" stroke="#263D2E" strokeWidth="1.9" strokeLinecap="round" />
-                <circle cx="20.5" cy="13.5" r="2.6" fill="#263D2E" />
-                <path d="M7 14l-2.8-1.2L7 12.2" fill="#263D2E" />
-              </svg>
-            ))}
-          </div>
-          <div className="landing-container landing-hero-grid" style={{ position: 'relative', zIndex: 1 }}>
+        <section className="landing-hero">
+          <div className="landing-container landing-hero-grid">
             <div className="landing-hero-copy">
               <span className="landing-hero-badge">
                 <MapPin size={13} aria-hidden="true" />
-                Zamboanga City · Growing Together, One Leaf at a Time
+                Zamboanga City · Local Gardening Services
               </span>
               <h1>Book trusted local gardeners, on clear terms.</h1>
               <p className="landing-hero-lead">
@@ -333,29 +268,18 @@ function HomePage() {
             </div>
 
             <div className="landing-hero-visual">
-              <div
-                className="botanical-landing-hero-card landing-spotlight-surface"
-                onMouseMove={(event) => {
-                  const rect = event.currentTarget.getBoundingClientRect()
-                  event.currentTarget.style.setProperty('--mx', `${event.clientX - rect.left}px`)
-                  event.currentTarget.style.setProperty('--my', `${event.clientY - rect.top}px`)
-                }}
-              >
-                <WelcomeBotanicalScene />
-                <div className="botanical-feature-tiles" style={{ marginTop: '14px', marginBottom: 0 }}>
-                  <Link className="botanical-tile is-sage" to="/services" style={{ padding: '14px 16px' }}>
-                    <div className="botanical-tile-copy">
-                      <strong style={{ fontSize: '15px' }}>Explore Services</strong>
-                      <span style={{ fontSize: '12px' }}>Verified local gardeners</span>
-                    </div>
-                    <ArrowUpRight size={18} />
-                  </Link>
-                  <Link className="botanical-tile is-orange" to="/assistant" style={{ padding: '14px 16px' }}>
-                    <div className="botanical-tile-copy">
-                      <strong style={{ fontSize: '15px' }}>AI Garden Plan</strong>
-                      <span style={{ fontSize: '12px' }}>Ask for plant ideas</span>
-                    </div>
-                    <Sparkles size={18} />
+              <div className="landing-hero-photo-card">
+                <img
+                  src={editorialAbout}
+                  alt="Well-maintained garden pathway lined with trimmed hedges and flowering shrubs"
+                />
+                <div className="landing-hero-photo-bar">
+                  <div>
+                    <strong>Every project starts with clarity</strong>
+                    <small>Photos, indicative estimates, and written agreements in one place.</small>
+                  </div>
+                  <Link className="landing-photo-link" to="/services">
+                    Explore <ArrowUpRight size={14} />
                   </Link>
                 </div>
               </div>
@@ -380,16 +304,7 @@ function HomePage() {
                 const matchedId = categoryMap[title.toLowerCase()]
                 const targetUrl = matchedId ? `/services?categoryId=${matchedId}` : '/services'
                 return (
-                  <Link
-                    className="landing-category-card landing-spotlight-surface"
-                    to={targetUrl}
-                    key={title}
-                    onMouseMove={(event) => {
-                      const rect = event.currentTarget.getBoundingClientRect()
-                      event.currentTarget.style.setProperty('--mx', `${event.clientX - rect.left}px`)
-                      event.currentTarget.style.setProperty('--my', `${event.clientY - rect.top}px`)
-                    }}
-                  >
+                  <Link className="landing-category-card" to={targetUrl} key={title}>
                     <span className="landing-category-icon" aria-hidden="true">
                       <Icon size={19} />
                     </span>
@@ -469,64 +384,6 @@ function HomePage() {
           </div>
         </section>
 
-        <section className="landing-section landing-section-alt" id="real-example">
-          <div className="landing-container">
-            <div className="landing-section-head">
-              <div>
-                <p className="eyebrow" style={{ marginBottom: '6px' }}>Real-life Zamboanga City walkthrough</p>
-                <h2>See how a real backyard refresh works.</h2>
-                <p>Example scenario: A homeowner in Barangay Tetuan wants to turn an overgrown 20 m² front yard into a low-maintenance tropical garden.</p>
-              </div>
-            </div>
-            <div className="botanical-real-example-card">
-              <div className="botanical-real-photo-wrap">
-                <img
-                  src={editorialAbout}
-                  alt="Real landscaped home garden pathway with lush tropical plants and trimmed greenery"
-                  loading="lazy"
-                />
-                <span className="botanical-photo-chip botanical-float">
-                  <Sparkles size={13} aria-hidden="true" /> Live Care Preview
-                </span>
-                <svg className="botanical-photo-butterfly botanical-butterfly" viewBox="0 0 36 28" fill="none" aria-hidden="true">
-                  <ellipse cx="11" cy="14" rx="8" ry="5" transform="rotate(-22 11 14)" fill="#D8A16F" />
-                  <ellipse cx="25" cy="14" rx="8" ry="5" transform="rotate(22 25 14)" fill="#F7F5EC" stroke="#263D2E" strokeWidth="1.5" />
-                  <line x1="18" y1="8" x2="18" y2="21" stroke="#263D2E" strokeWidth="2" strokeLinecap="round" />
-                </svg>
-              </div>
-              <div>
-                <span className="landing-pill" style={{ marginBottom: '10px', display: 'inline-block' }}>Sample Project · Tetuan, Zamboanga City</span>
-                <h3 style={{ fontSize: '26px', margin: '0 0 10px', color: 'var(--forest)' }}>Tropical Front Yard &amp; Potted Border</h3>
-                <p style={{ color: 'var(--muted)', lineHeight: 1.6, margin: '0 0 16px' }}>
-                  The client snaps 2 yard photos, asks the AI Assistant for sun-tolerant plants (Snake Plant, Areca Palm, Bougainvillea), and receives itemized offers from nearby approved gardeners before locking in a mutual agreement.
-                </p>
-                <div className="botanical-info-badges">
-                  <div className="botanical-info-badge">
-                    <small>Sunlight</small>
-                    <strong>Bright / Partial</strong>
-                  </div>
-                  <div className="botanical-info-badge">
-                    <small>Timeline</small>
-                    <strong>1-Day Visit</strong>
-                  </div>
-                  <div className="botanical-info-badge">
-                    <small>Typical Budget</small>
-                    <strong>₱2,500 – ₱3,500</strong>
-                  </div>
-                </div>
-                <div className="landing-hero-actions" style={{ marginTop: '14px' }}>
-                  <Link className="landing-btn landing-btn-amber" to={user ? '/inquiries/new?type=general' : '/services'}>
-                    Try this for your yard <ArrowRight size={15} />
-                  </Link>
-                  <Link className="landing-btn landing-btn-ghost" to="/assistant">
-                    Ask AI Garden Plan
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
         <section className="landing-section" id="why-hugatiera">
           <div className="landing-container landing-why-grid">
             <div className="landing-why-copy">
@@ -546,8 +403,12 @@ function HomePage() {
                 ))}
               </div>
             </div>
-            <div className="landing-why-visual botanical-landing-hero-card" style={{ display: 'grid', placeItems: 'center', background: 'var(--sage-soft)', padding: '32px' }}>
-              <GardenerCareIllustration />
+            <div className="landing-why-visual">
+              <img
+                src={editorialWhy}
+                alt="Vibrant tropical flower blooming in a sunlit home garden"
+                loading="lazy"
+              />
             </div>
           </div>
         </section>
@@ -635,8 +496,12 @@ function HomePage() {
                   </Link>
                 </div>
               </div>
-              <div className="landing-cta-media" style={{ display: 'grid', placeItems: 'center', background: 'var(--sage-soft)', borderRadius: '24px', padding: '24px' }}>
-                <GardenPlanningIllustration />
+              <div className="landing-cta-media">
+                <img
+                  src={editorialProcess2}
+                  alt="Assortment of lush potted greenery arranged indoors"
+                  loading="lazy"
+                />
               </div>
             </div>
           </div>

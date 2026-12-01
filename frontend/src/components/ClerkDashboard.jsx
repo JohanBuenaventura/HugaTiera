@@ -20,7 +20,6 @@ import {
 import AppSidebar from './AppSidebar'
 import Modal from './Modal'
 import TransientSuccess from './TransientSuccess'
-import { GardenerCareIllustration } from './BotanicalIllustrations'
 import { useAuth } from '../hooks/useAuth'
 import { formatPHP } from '../utils/currency'
 import { clerkApi } from '../services/clerk'
@@ -402,36 +401,33 @@ export default function ClerkDashboard({ activeTab = 'overview' }) {
     <main className="dashboard-page member-workspace" data-workspace="clerk">
       <AppSidebar />
       <section id="main-content" className="container dashboard-content">
-        <div className="botanical-hero-banner">
+        <div className="dashboard-hero-row">
           <div>
             <p className="eyebrow" style={{ marginBottom: '4px' }}>Staff Operations Desk</p>
             <h1>{pageHeading}</h1>
-            <p>{pageLead}</p>
-            <div className="inline-actions" style={{ marginTop: '14px' }}>
-              {activeTab === 'overview' && (
-                <>
-                  <Link className="button" to="/dashboard?tab=payments">
-                    <CreditCard size={15} />
-                    {totalPendingPayments > 0 ? `Review payments (${totalPendingPayments})` : 'Payment desk'}
-                  </Link>
-                  <Link className="button button-outline" to="/dashboard?tab=schedules">
-                    <CalendarDays size={15} /> Manage schedule
-                  </Link>
-                </>
-              )}
-              {activeTab === 'services' && selectedGardener && (
-                <button
-                  type="button"
-                  className="button"
-                  onClick={() => { setServiceFormOpen((open) => !open); setError('') }}
-                >
-                  {serviceFormOpen ? <><X size={15} /> Close form</> : <><Plus size={15} /> Add service listing</>}
-                </button>
-              )}
-            </div>
+            <p className="dashboard-lead" style={{ marginBottom: 0 }}>{pageLead}</p>
           </div>
-          <div className="botanical-hero-art">
-            <GardenerCareIllustration />
+          <div className="inline-actions dashboard-hero-actions">
+            {activeTab === 'overview' && (
+              <>
+                <Link className="button" to="/dashboard?tab=payments">
+                  <CreditCard size={15} />
+                  {totalPendingPayments > 0 ? `Review payments (${totalPendingPayments})` : 'Payment desk'}
+                </Link>
+                <Link className="button button-outline" to="/dashboard?tab=schedules">
+                  <CalendarDays size={15} /> Manage schedule
+                </Link>
+              </>
+            )}
+            {activeTab === 'services' && selectedGardener && (
+              <button
+                type="button"
+                className="button"
+                onClick={() => { setServiceFormOpen((open) => !open); setError('') }}
+              >
+                {serviceFormOpen ? <><X size={15} /> Close form</> : <><Plus size={15} /> Add service listing</>}
+              </button>
+            )}
           </div>
         </div>
 
