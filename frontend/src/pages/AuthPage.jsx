@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Leaf } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
@@ -72,7 +72,7 @@ function sanitizeNextPath(raw) {
 }
 
 export function LoginPage() {
-  const { login } = useAuth()
+  const { login, clearJustLoggedOut } = useAuth()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const nextPath = sanitizeNextPath(searchParams.get('next'))
@@ -81,6 +81,10 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    clearJustLoggedOut()
+  }, [clearJustLoggedOut])
 
   async function handleSubmit(event) {
     event.preventDefault()

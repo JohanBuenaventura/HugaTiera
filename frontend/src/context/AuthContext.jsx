@@ -6,6 +6,9 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [authError, setAuthError] = useState('')
+  const [justLoggedOut, setJustLoggedOut] = useState(false)
+
+  const clearJustLoggedOut = useCallback(() => setJustLoggedOut(false), [])
 
   const loadCurrentUser = useCallback(() => authApi.currentUser()
     .then(({ user: currentUser }) => {
@@ -36,6 +39,8 @@ export function AuthProvider({ children }) {
     user,
     loading,
     authError,
+    justLoggedOut,
+    clearJustLoggedOut,
     retryAuth,
     updateUser: (partialUser) => {
       if (!partialUser) return
@@ -43,17 +48,20 @@ export function AuthProvider({ children }) {
     },
     login: async (credentials) => {
       const result = await authApi.login(credentials)
+      setJustLoggedOut(false)
       setUser(result.user)
       setAuthError('')
       return result.user
     },
     logout: async () => {
       await authApi.logout()
+      setJustLoggedOut(true)
       setUser(null)
       setAuthError('')
     },
     register: async (details) => {
       const result = await authApi.register(details)
+      setJustLoggedOut(false)
       setUser(result.user)
       setAuthError('')
       return result.user
@@ -70,7 +78,7 @@ export function AuthProvider({ children }) {
       setAuthError('')
       return result.user
     },
-  }), [authError, loading, retryAuth, user])
+  }), [authError, clearJustLoggedOut, justLoggedOut, loading, retryAuth, user])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
