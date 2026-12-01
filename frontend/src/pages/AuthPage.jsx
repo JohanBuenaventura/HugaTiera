@@ -108,12 +108,14 @@ export function LoginPage() {
     setSubmitting(true)
     setLoginStage('authenticating')
     try {
-      await login(form)
+      const loggedInUser = await login(form)
       saveRecentEmail(form.email)
       setRecentEmails(loadRecentEmails())
       setLoginStage('success')
       await new Promise((resolve) => setTimeout(resolve, 550))
-      navigate(nextPath, { replace: true })
+      const hasExplicitNext = Boolean(searchParams.get('next'))
+      const target = !hasExplicitNext && loggedInUser?.role === 'client' ? '/services' : nextPath
+      navigate(target, { replace: true })
     } catch (submitError) {
       setError(submitError.message)
       setLoginStage('idle')

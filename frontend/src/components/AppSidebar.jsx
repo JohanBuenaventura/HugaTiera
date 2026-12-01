@@ -228,10 +228,10 @@ export default function AppSidebar() {
         <div className="app-sidebar-topline">
           <Link
             className="brand app-sidebar-brand"
-            to="/dashboard"
+            to={user?.role === 'client' ? '/services' : '/dashboard'}
             onClick={closeMobile}
-            aria-label="HugaTiera dashboard"
-            title={collapsed ? 'HugaTiera dashboard' : undefined}
+            aria-label={user?.role === 'client' ? 'HugaTiera marketplace' : 'HugaTiera dashboard'}
+            title={collapsed ? (user?.role === 'client' ? 'HugaTiera marketplace' : 'HugaTiera dashboard') : undefined}
           >
             <span className="brand-mark" aria-hidden="true"><Leaf size={18} /></span>
             <span className="app-sidebar-brand-label">Huga<span>Tiera</span></span>

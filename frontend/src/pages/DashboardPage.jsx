@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeftRight,
   ArrowRight,
@@ -2220,6 +2220,10 @@ function UserDashboard({ user, profileData, loading = false, onSaved, activeTab 
   })
   const displayName = role === 'gardener' ? (form.businessName || fullPersonName) : fullPersonName
   const summaryAge = calculateAgeFromDob(form.dateOfBirth || user.dateOfBirth)
+
+  if (role === 'client' && !isProfileView && !switchingTargetRole) {
+    return <Navigate to="/services" replace />
+  }
 
   async function handleQuickSwitchRole() {
     if (!user.isDualRole || roleBusy) return

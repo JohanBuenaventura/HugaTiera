@@ -211,7 +211,6 @@ export function getDashboardNavLinks(role, unreadCounts = {}) {
     ]
   }
   return [
-    { to: '/dashboard', label: 'Overview', group: 'My Garden', type: 'route' },
     ...(role === 'client' ? [{ to: '/services', label: 'Marketplace', group: 'My Garden', type: 'route' }] : []),
     { to: '/inquiries', label: 'Inquiries', badge: unreadCounts.inquiries || 0, group: 'My Garden', type: 'route' },
     { to: '/bookings', label: 'Bookings', badge: unreadCounts.bookings || 0, group: 'My Garden', type: 'route' },
