@@ -2,7 +2,7 @@ import { Link, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 
 export default function ProtectedRoute({ roles }) {
-  const { user, loading, authError, retryAuth } = useAuth()
+  const { user, loading, authError, justLoggedOut, retryAuth } = useAuth()
   const location = useLocation()
 
   if (loading) return <div className="route-loading">Checking your session...</div>
@@ -22,6 +22,7 @@ export default function ProtectedRoute({ roles }) {
     )
   }
   if (!user) {
+    if (justLoggedOut) return <Navigate to="/login" replace />
     const intended = `${location.pathname || ''}${location.search || ''}`
     const shouldCarryNext = intended && intended !== '/' && !intended.startsWith('/login') && !intended.startsWith('/register')
     return <Navigate to={shouldCarryNext ? `/login?next=${encodeURIComponent(intended)}` : '/login'} replace />
