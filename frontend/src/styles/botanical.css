@@ -4617,6 +4617,174 @@ textarea {
   cursor: not-allowed;
 }
 
+/* 32. Calm Whitewash & Olive Green Sidebar */
+.app-sidebar,
+.member-workspace .app-sidebar,
+.member-workspace .app-sidebar[data-user-role='client'],
+.member-workspace .app-sidebar[data-user-role='gardener'],
+.member-workspace .app-sidebar[data-user-role='clerk'],
+.app-sidebar[data-user-role='administrator'] {
+  background: #FAF8F2 !important;
+  color: #2F3A19 !important;
+  border-right: 1px solid #DFDACE !important;
+  box-shadow: none !important;
+}
+
+.app-sidebar-topline,
+.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-topline,
+.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-topline,
+.member-workspace .app-sidebar[data-user-role='clerk'] .app-sidebar-topline {
+  border-bottom: 1px solid #ECE7DA !important;
+}
+
+.app-sidebar .app-sidebar-brand {
+  color: #364418 !important;
+}
+
+.app-sidebar .app-sidebar-brand .brand-mark {
+  background: #364418 !important;
+  color: #F6F3EB !important;
+  box-shadow: none !important;
+}
+
+.app-sidebar .app-sidebar-brand-label,
+.app-sidebar .app-sidebar-brand-label span {
+  color: #364418 !important;
+}
+
+.app-sidebar .app-sidebar-toggle,
+.app-sidebar .app-sidebar-mobile-toggle {
+  color: #555D44 !important;
+  border: 1px solid #DFDACE !important;
+  background: transparent !important;
+}
+
+.app-sidebar .app-sidebar-toggle:hover,
+.app-sidebar .app-sidebar-mobile-toggle:hover {
+  background: #ECE7DA !important;
+  color: #2F3A19 !important;
+}
+
+.app-sidebar .app-sidebar-section-btn,
+.app-sidebar[data-user-role='client'] .app-sidebar-section-btn,
+.app-sidebar[data-user-role='gardener'] .app-sidebar-section-btn,
+.app-sidebar[data-user-role='clerk'] .app-sidebar-section-btn {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  color: #7A806C !important;
+  padding: 6px 8px 4px !important;
+  margin: 10px 0 2px !important;
+  font-size: 11px !important;
+  letter-spacing: 0.06em !important;
+}
+
+.app-sidebar .app-sidebar-section-btn:hover,
+.app-sidebar[data-user-role='client'] .app-sidebar-section-btn:hover,
+.app-sidebar[data-user-role='gardener'] .app-sidebar-section-btn:hover,
+.app-sidebar[data-user-role='clerk'] .app-sidebar-section-btn:hover {
+  background: #EFECE3 !important;
+  color: #364418 !important;
+}
+
+.app-sidebar .app-sidebar-section-chevron-wrap,
+.app-sidebar[data-user-role='client'] .app-sidebar-section-chevron-wrap,
+.app-sidebar[data-user-role='gardener'] .app-sidebar-section-chevron-wrap,
+.app-sidebar[data-user-role='clerk'] .app-sidebar-section-chevron-wrap {
+  background: transparent !important;
+  color: #7A806C !important;
+  width: auto !important;
+  height: auto !important;
+}
+
+.app-sidebar .app-sidebar-nav a,
+.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-nav a,
+.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-nav a,
+.member-workspace .app-sidebar[data-user-role='clerk'] .app-sidebar-nav a {
+  color: #4A523B !important;
+  border: 0 !important;
+  border-left: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-weight: 500 !important;
+}
+
+.app-sidebar .app-sidebar-nav a:hover,
+.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-nav a:hover,
+.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-nav a:hover,
+.member-workspace .app-sidebar[data-user-role='clerk'] .app-sidebar-nav a:hover {
+  background: #EFECE3 !important;
+  color: #2F3A19 !important;
+}
+
+.app-sidebar .app-sidebar-nav a.is-active,
+.member-workspace .app-sidebar[data-user-role='client'] .app-sidebar-nav a.is-active,
+.member-workspace .app-sidebar[data-user-role='gardener'] .app-sidebar-nav a.is-active,
+.member-workspace .app-sidebar[data-user-role='clerk'] .app-sidebar-nav a.is-active {
+  background: #E6ECDC !important;
+  color: #2F3A19 !important;
+  border: 0 !important;
+  border-left: 0 !important;
+  box-shadow: none !important;
+  font-weight: 700 !important;
+}
+
+.app-sidebar .app-sidebar-nav a.is-active::before,
+.app-sidebar .app-sidebar-nav a.is-active::after {
+  display: none !important;
+}
+
+.app-sidebar .app-sidebar-nav a .app-sidebar-link-icon {
+  color: #6B735C !important;
+}
+
+.app-sidebar .app-sidebar-nav a.is-active .app-sidebar-link-icon {
+  color: #364418 !important;
+}
+
+.app-sidebar .notification-badge {
+  background: #E4EDE0 !important;
+  color: #364418 !important;
+  border: 0 !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+}
+
+.app-sidebar .app-sidebar-footer {
+  border-top: 1px solid #ECE7DA !important;
+}
+
+.app-sidebar .app-sidebar-avatar {
+  background: #364418 !important;
+  color: #F6F3EB !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.app-sidebar .app-sidebar-role-copy strong {
+  color: #2F3A19 !important;
+}
+
+.app-sidebar .app-sidebar-role-copy small {
+  color: #6B735C !important;
+}
+
+.app-sidebar .app-sidebar-logout {
+  color: #555D44 !important;
+  border: 0 !important;
+  background: transparent !important;
+  border-radius: 10px !important;
+}
+
+.app-sidebar .app-sidebar-logout:hover {
+  background: #EFECE3 !important;
+  color: #2F3A19 !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .editorial-auth-page .auth-layout {
     animation: none !important;
