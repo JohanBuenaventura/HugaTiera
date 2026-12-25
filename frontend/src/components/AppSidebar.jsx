@@ -390,7 +390,10 @@ export default function AppSidebar() {
           )
         })}
       </nav>
-      {!['administrator', 'clerk'].includes(user.role) && !['/assistant', '/bookings', '/inquiries'].includes(location.pathname) && <AiAssistantWidget />}
+      {!['administrator', 'clerk'].includes(user.role) &&
+        !location.pathname.startsWith('/assistant') &&
+        !location.pathname.startsWith('/bookings') &&
+        !location.pathname.startsWith('/inquiries') && <AiAssistantWidget />}
     </>
   )
 }

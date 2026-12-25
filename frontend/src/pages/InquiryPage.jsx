@@ -2057,8 +2057,8 @@ function InquiryDetails({ id }) {
         </article>
         )}
         {(activeDetailTab === 'offers' || activeDetailTab === 'all') && (
-        <article className="dashboard-panel">
-          <h2>Quotations and provider responses</h2>
+        <article className="inq-offers-canvas">
+          <h2 className="inq-offers-heading">Quotations and provider responses</h2>
           {user.role === 'client' && quotations.length > 0 && (
             <div className="ai-filter-bar ai-offer-filter-bar" role="region" aria-label="AI offer comparison filter">
               <div className="ai-filter-controls">
@@ -2108,12 +2108,17 @@ function InquiryDetails({ id }) {
               .map((q) => ({ ...q, ai_match: aiById.get(q.id)?.ai_match || null, _aiRank: aiById.get(q.id)?.rank ?? 999 }))
               .sort((a, b) => a._aiRank - b._aiRank)
           })().map((quote) => (
-            <div className="quotation-card" key={quote.id}>
-              <div>
-                <strong>
-                  {quote.amount !== null && quote.amount !== undefined && quote.amount !== '' ? formatPHP(quote.amount, { decimals: 2 }) : 'Indicative response'}
-                  {quote.revision_number > 1 ? ` (v${quote.revision_number})` : ''}
-                </strong>
+            <div className="quotation-card inq-quote-card" key={quote.id}>
+              <div className="inq-quote-head">
+                <div>
+                  <span className="inq-quote-provider">
+                    {quote.gardener_business_name || quote.gardener_name || 'Gardening provider'}
+                  </span>
+                  <strong className="inq-quote-amount">
+                    {quote.amount !== null && quote.amount !== undefined && quote.amount !== '' ? formatPHP(quote.amount, { decimals: 2 }) : 'Indicative response'}
+                    {quote.revision_number > 1 ? ` (v${quote.revision_number})` : ''}
+                  </strong>
+                </div>
                 <div className="inline-actions" style={{ gap: '6px' }}>
                   {quote.ai_match && (
                     <span className="ai-match-inline-pill">

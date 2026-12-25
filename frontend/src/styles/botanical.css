@@ -4380,6 +4380,164 @@ textarea {
   }
 }
 
+/* 31. Calm Transaction Detail UI (Connected Stepper, Underline Tabs, De-boxed Quotes) */
+.inq-hub-shell .booking-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  padding: 12px 0;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  position: relative;
+}
+
+.inq-hub-shell .booking-step {
+  position: relative;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 4px 10px 4px 0 !important;
+  border-radius: 0 !important;
+}
+
+.inq-hub-shell .booking-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 18px;
+  left: 34px;
+  right: 8px;
+  height: 2px;
+  background: #DFDACE;
+  z-index: 0;
+}
+
+.inq-hub-shell .booking-step.is-done:not(:last-child)::after {
+  background: #4D5D27;
+}
+
+.inq-hub-shell .booking-step-num {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+}
+
+.inq-hub-shell .booking-next-banner {
+  border: 0 !important;
+  border-left: 0 !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  padding: 14px 18px !important;
+  background: #EFF2E8 !important;
+  color: #2F3A19 !important;
+}
+
+.inq-hub-shell .booking-next-banner.tone-warning {
+  background: #FBF3E4 !important;
+  color: #6B4412 !important;
+}
+
+.inq-hub-shell .detail-hub-tabs {
+  gap: 4px 20px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid #DFDACE;
+  border-radius: 0;
+  background: transparent;
+}
+
+.inq-hub-shell .detail-hub-tab {
+  padding: 10px 2px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: -1px;
+}
+
+.inq-hub-shell .detail-hub-tab:hover {
+  background: transparent;
+  color: #2F3A19;
+}
+
+.inq-hub-shell .detail-hub-tab.is-active {
+  background: transparent;
+  color: #2F3A19;
+  border-bottom-color: #364418;
+}
+
+.inq-hub-shell .detail-hub-tab-badge {
+  background: #EAEFE3;
+  color: #364418;
+}
+
+.inq-hub-shell .detail-hub-tab.is-active .detail-hub-tab-badge {
+  background: #364418;
+  color: #F6F3EB;
+}
+
+.inq-offers-canvas {
+  display: grid;
+  gap: 14px;
+  padding: 4px 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.inq-offers-heading {
+  margin: 0;
+  font-size: 19px;
+  color: #2F3A19;
+}
+
+.inq-offers-canvas .quotation-card {
+  border: 1px solid #DFDACE;
+  border-radius: 16px;
+  background: var(--surface-white);
+  padding: 18px 20px;
+  box-shadow: none;
+  margin: 0;
+}
+
+.inq-quote-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.inq-quote-provider {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+.inq-quote-amount {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  color: #2F3A19;
+  line-height: 1.2;
+}
+
+@media (max-width: 760px) {
+  .inq-hub-shell .booking-stepper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .inq-hub-shell .booking-step:not(:last-child)::after {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .editorial-auth-page .auth-layout {
     animation: none !important;
