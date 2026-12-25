@@ -3953,6 +3953,42 @@ textarea {
   }
 }
 
+/* 28. Real-Life Photography Frames (No Stickman SVGs) */
+.real-photo-frame {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid #DDD7C7;
+  background: #EFECE3;
+}
+
+.real-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.real-photo-frame-sm {
+  border-radius: 14px;
+}
+
+.real-photo-frame-auth {
+  border-radius: 18px;
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
+}
+
+.real-photo-frame-logout {
+  max-width: 280px;
+  margin: 0 auto 6px;
+  border-radius: 14px;
+}
+
+.botanical-hero-leaves {
+  display: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .editorial-auth-page .auth-layout {
     animation: none !important;
