@@ -23,13 +23,13 @@ import './ClientGardener.css'
 import './styles/botanical.css'
 import editorialAbout from './assets/editorial-about.jpg'
 import editorialFeature from './assets/editorial-feature.jpg'
+import heroBougainvilleaGrass from './assets/hero-bougainvillea-grass.jpg'
 import editorialProcess1 from './assets/editorial-process-1.jpg'
 import editorialProcess2 from './assets/editorial-process-2.jpg'
 import editorialProcess4 from './assets/editorial-process-4.jpg'
 import {
   GardenPlanningIllustration,
   GardenerCareIllustration,
-  WelcomeBotanicalScene,
 } from './components/BotanicalIllustrations'
 import { AuthProvider } from './context/AuthContext'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -268,7 +268,14 @@ function HomePage() {
       </header>
 
       <main id="main-content" tabIndex={-1}>
-        <section className="landing-hero botanical-landing-hero">
+        <section className="landing-hero botanical-landing-hero landing-hero-has-photo">
+          <img
+            src={heroBougainvilleaGrass}
+            alt=""
+            className="landing-hero-photo-bg"
+            aria-hidden="true"
+          />
+          <div className="landing-hero-photo-scrim" aria-hidden="true" />
           <div className="botanical-hero-leaves" aria-hidden="true">
             <Leaf className="botanical-hero-leaf" size={20} />
             <Leaf className="botanical-hero-leaf" size={20} />
@@ -332,32 +339,22 @@ function HomePage() {
               </div>
             </div>
 
-            <div className="landing-hero-visual">
-              <div
-                className="botanical-landing-hero-card landing-spotlight-surface"
-                onMouseMove={(event) => {
-                  const rect = event.currentTarget.getBoundingClientRect()
-                  event.currentTarget.style.setProperty('--mx', `${event.clientX - rect.left}px`)
-                  event.currentTarget.style.setProperty('--my', `${event.clientY - rect.top}px`)
-                }}
-              >
-                <WelcomeBotanicalScene />
-                <div className="botanical-feature-tiles" style={{ marginTop: '14px', marginBottom: 0 }}>
-                  <Link className="botanical-tile is-sage" to="/services" style={{ padding: '14px 16px' }}>
-                    <div className="botanical-tile-copy">
-                      <strong style={{ fontSize: '15px' }}>Explore Services</strong>
-                      <span style={{ fontSize: '12px' }}>Verified local gardeners</span>
-                    </div>
-                    <ArrowUpRight size={18} />
-                  </Link>
-                  <Link className="botanical-tile is-orange" to="/assistant" style={{ padding: '14px 16px' }}>
-                    <div className="botanical-tile-copy">
-                      <strong style={{ fontSize: '15px' }}>AI Garden Plan</strong>
-                      <span style={{ fontSize: '12px' }}>Ask for plant ideas</span>
-                    </div>
-                    <Sparkles size={18} />
-                  </Link>
-                </div>
+            <div className="landing-hero-visual landing-hero-visual-minimal">
+              <div className="landing-hero-quick-pills">
+                <Link className="botanical-tile is-sage landing-glass-tile" to="/services">
+                  <div className="botanical-tile-copy">
+                    <strong>Explore Services</strong>
+                    <span>Verified local gardeners</span>
+                  </div>
+                  <ArrowUpRight size={18} />
+                </Link>
+                <Link className="botanical-tile is-orange landing-glass-tile" to="/assistant">
+                  <div className="botanical-tile-copy">
+                    <strong>AI Garden Plan</strong>
+                    <span>Ask for plant ideas</span>
+                  </div>
+                  <Sparkles size={18} />
+                </Link>
               </div>
             </div>
           </div>

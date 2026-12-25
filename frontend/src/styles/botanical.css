@@ -3564,6 +3564,387 @@ textarea {
   white-space: nowrap;
 }
 
+/* 26. Plain Whitewash + Olive Green + Bougainvillea Pink Landing Page */
+.landing-home {
+  background: #F6F3EB !important;
+  color: #2F3A19 !important;
+}
+
+.landing-header.botanical-landing-header {
+  background: rgba(246, 243, 235, 0.94) !important;
+  border-bottom: 1px solid #E2DDD0 !important;
+}
+
+.landing-header.botanical-landing-header .brand {
+  color: #364418 !important;
+}
+
+.landing-header.botanical-landing-header .brand-mark {
+  background: #364418 !important;
+  color: #F6F3EB !important;
+}
+
+.landing-header.botanical-landing-header .landing-links a,
+.landing-header.botanical-landing-header .landing-nav-signin {
+  color: #364418 !important;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid #DDD7C7;
+  background: #FCFBF7;
+  font-size: 13.5px;
+}
+
+.landing-header.botanical-landing-header .landing-links a:hover,
+.landing-header.botanical-landing-header .landing-nav-signin:hover {
+  background: #ECE7DA !important;
+  border-color: #364418 !important;
+  color: #273211 !important;
+}
+
+.landing-header.botanical-landing-header .landing-btn-amber {
+  background: #C82D84 !important;
+  border-color: #C82D84 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px rgba(200, 45, 132, 0.22);
+}
+
+.landing-header.botanical-landing-header .landing-btn-amber:hover {
+  background: #B02272 !important;
+  border-color: #B02272 !important;
+}
+
+.landing-hero.botanical-landing-hero {
+  background: radial-gradient(circle at 18% 20%, #FCFBF7 0%, #F4EFE4 55%, #ECE6D8 100%) !important;
+  color: #2F3A19 !important;
+  border-bottom: 1px solid #E2DDD0;
+}
+
+.landing-hero.botanical-landing-hero::before {
+  background: radial-gradient(circle, rgba(95, 113, 50, 0.08) 0%, transparent 70%);
+}
+
+.landing-hero.botanical-landing-hero::after {
+  background: radial-gradient(circle, rgba(200, 45, 132, 0.08) 0%, transparent 70%);
+}
+
+.landing-bougainvillea-corner {
+  position: absolute;
+  top: -10px;
+  right: -14px;
+  width: min(440px, 44vw);
+  height: auto;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.94;
+}
+
+.landing-hero.botanical-landing-hero .landing-hero-badge {
+  background: #FCECF5 !important;
+  color: #9E1F66 !important;
+  border: 1px solid #F3C4DE !important;
+}
+
+.landing-hero.botanical-landing-hero h1,
+.botanical-landing-hero h1 {
+  color: #364418 !important;
+  letter-spacing: -0.02em;
+}
+
+.landing-hero.botanical-landing-hero .landing-hero-lead {
+  color: #555D44 !important;
+}
+
+.landing-hero.botanical-landing-hero .landing-hero-trust {
+  color: #4D5933 !important;
+}
+
+.landing-hero.botanical-landing-hero .landing-hero-trust svg {
+  color: #C82D84;
+}
+
+.landing-hero .landing-btn-amber,
+.landing-cta-card .landing-btn-amber {
+  background: #C82D84 !important;
+  border-color: #C82D84 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 20px rgba(200, 45, 132, 0.24) !important;
+}
+
+.landing-hero .landing-btn-amber:hover,
+.landing-cta-card .landing-btn-amber:hover {
+  background: #B02272 !important;
+  border-color: #B02272 !important;
+}
+
+.landing-hero .landing-btn-ghost {
+  background: #FCFBF7 !important;
+  color: #364418 !important;
+  border: 1.5px solid #B7B29F !important;
+}
+
+.landing-hero .landing-btn-ghost:hover {
+  background: #ECE7DA !important;
+  border-color: #364418 !important;
+}
+
+.landing-hero .botanical-hero-leaf {
+  color: rgba(77, 93, 39, 0.45);
+}
+
+.landing-hero .botanical-hero-leaf:nth-child(3n+2) {
+  color: rgba(200, 45, 132, 0.45);
+}
+
+.landing-hero .huga-mascot-widget {
+  background: #FCFBF7;
+  border: 1px solid #DDD7C7;
+  color: #2F3A19;
+  box-shadow: var(--shadow-sm);
+}
+
+.landing-hero .huga-mascot-widget:hover {
+  background: #FFFFFF;
+  border-color: #C82D84;
+}
+
+.landing-hero .huga-mascot-bubble small {
+  color: #C82D84;
+}
+
+.landing-hero .huga-mascot-bubble strong {
+  color: #364418;
+}
+
+.landing-hero .botanical-landing-hero-card {
+  background: #FCFBF7;
+  border: 1px solid #DDD7C7;
+  box-shadow: 0 12px 32px rgba(54, 68, 24, 0.08);
+}
+
+.landing-hero .botanical-tile.is-sage {
+  background: #ECEFE2;
+  color: #364418;
+}
+
+.landing-hero .botanical-tile.is-orange {
+  background: #FCECF5;
+  color: #9E1F66;
+}
+
+.landing-section {
+  background: #F6F3EB !important;
+}
+
+.landing-section-alt {
+  background: #EFECE3 !important;
+  border-top: 1px solid #E2DDD0 !important;
+  border-bottom: 1px solid #E2DDD0 !important;
+}
+
+.landing-section h2,
+.landing-section-alt h2 {
+  color: #364418 !important;
+}
+
+.landing-category-card,
+.landing-service-card,
+.landing-process-card,
+.landing-benefit-card {
+  background: #FCFBF7 !important;
+  border: 1px solid #DDD7C7 !important;
+  color: #2F3A19 !important;
+  box-shadow: none !important;
+}
+
+.landing-category-card:nth-child(4n+1),
+.landing-category-card:nth-child(4n+2),
+.landing-category-card:nth-child(4n+3),
+.landing-category-card:nth-child(4n+4) {
+  background: #FCFBF7 !important;
+  border-color: #DDD7C7 !important;
+  color: #2F3A19 !important;
+}
+
+.landing-category-card:nth-child(4n+4) h3,
+.landing-category-card:nth-child(4n+4) p,
+.landing-category-card:nth-child(4n+4) .landing-category-arrow {
+  color: #2F3A19 !important;
+}
+
+.landing-category-card .landing-category-icon,
+.landing-category-card:nth-child(4n+4) .landing-category-icon {
+  background: #ECEFE2 !important;
+  color: #364418 !important;
+}
+
+.landing-category-card:hover .landing-category-icon {
+  background: #C82D84 !important;
+  color: #FFFFFF !important;
+}
+
+.landing-category-card:hover,
+.landing-service-card:hover,
+.landing-process-card:hover,
+.landing-benefit-card:hover {
+  border-color: #C82D84 !important;
+  box-shadow: 0 10px 26px rgba(54, 68, 24, 0.08) !important;
+}
+
+.landing-live-dot {
+  background: #C82D84 !important;
+}
+
+.landing-step-num {
+  background: #364418 !important;
+  color: #F6F3EB !important;
+}
+
+.landing-pill {
+  background: #FCECF5 !important;
+  color: #9E1F66 !important;
+}
+
+.landing-reviews-section {
+  background: #EFECE3 !important;
+  color: #2F3A19 !important;
+  border-top: 1px solid #E2DDD0;
+}
+
+.landing-review-card {
+  background: #FCFBF7 !important;
+  color: #2F3A19 !important;
+  border: 1px solid #DDD7C7 !important;
+}
+
+.landing-cta-card {
+  background: #FCFBF7 !important;
+  border: 1px solid #C8D0B4 !important;
+  color: #2F3A19 !important;
+  box-shadow: 0 12px 30px rgba(54, 68, 24, 0.06);
+}
+
+.landing-cta-card h2 {
+  color: #364418 !important;
+}
+
+.landing-cta-card p {
+  color: #555D44 !important;
+}
+
+.landing-footer {
+  background: #2B3614 !important;
+  color: #F6F3EB !important;
+}
+
+@media (max-width: 760px) {
+  .landing-bougainvillea-corner {
+    width: 240px;
+    opacity: 0.72;
+  }
+}
+
+/* 27. Real-Life Bougainvillea & Sunlit Grass Hero Photo */
+.landing-hero-has-photo {
+  position: relative;
+  min-height: clamp(460px, 68vh, 620px);
+  display: flex;
+  align-items: center;
+  padding: 64px 0 !important;
+  overflow: hidden;
+  background: #F4EFE4 !important;
+}
+
+.landing-hero-photo-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.landing-hero-photo-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    95deg,
+    rgba(250, 248, 242, 0.9) 0%,
+    rgba(246, 243, 235, 0.68) 42%,
+    rgba(246, 243, 235, 0.14) 74%,
+    rgba(246, 243, 235, 0.0) 100%
+  );
+}
+
+.landing-hero-has-photo .landing-hero-copy {
+  position: relative;
+  z-index: 2;
+}
+
+.landing-hero-visual-minimal {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  align-self: end;
+  position: relative;
+  z-index: 2;
+}
+
+.landing-hero-quick-pills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(175px, 1fr));
+  gap: 12px;
+  width: min(410px, 100%);
+}
+
+.landing-glass-tile {
+  padding: 14px 16px !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 24px rgba(38, 61, 46, 0.12);
+}
+
+.landing-glass-tile.is-sage {
+  background: rgba(250, 248, 242, 0.88) !important;
+  color: #364418 !important;
+}
+
+.landing-glass-tile.is-orange {
+  background: rgba(252, 236, 245, 0.9) !important;
+  color: #9E1F66 !important;
+}
+
+.landing-glass-tile strong {
+  font-size: 14.5px;
+}
+
+.landing-glass-tile span {
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+@media (max-width: 900px) {
+  .landing-hero-photo-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(250, 248, 242, 0.88) 0%,
+      rgba(246, 243, 235, 0.68) 62%,
+      rgba(246, 243, 235, 0.35) 100%
+    );
+  }
+  .landing-hero-visual-minimal {
+    justify-content: flex-start;
+  }
+  .landing-hero-quick-pills {
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .editorial-auth-page .auth-layout {
     animation: none !important;

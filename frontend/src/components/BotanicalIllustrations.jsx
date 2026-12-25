@@ -403,3 +403,74 @@ export function LogoutBotanicalScene({ className = '' }) {
     </svg>
   )
 }
+
+export function BougainvilleaBranch({ className = '' }) {
+  return (
+    <svg
+      className={`bougainvillea-branch-svg ${className}`}
+      viewBox="0 0 420 340"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      {/* Olive shadow silhouette on whitewash wall */}
+      <g opacity="0.1" fill="#364418" transform="translate(-14, 16)">
+        <circle cx="290" cy="65" r="42" />
+        <circle cx="220" cy="115" r="36" />
+        <circle cx="345" cy="145" r="46" />
+        <circle cx="275" cy="205" r="38" />
+        <circle cx="365" cy="245" r="40" />
+      </g>
+
+      {/* Olive stems & leaves */}
+      <path d="M415 10C340 42 268 78 196 142" stroke="#4D5D27" strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M356 42C332 102 315 162 286 238" stroke="#4D5D27" strokeWidth="3" strokeLinecap="round" />
+      <path d="M276 82C236 62 198 62 168 76" stroke="#5A6C2E" strokeWidth="2.4" strokeLinecap="round" />
+
+      <path d="M250 96C232 82 214 84 206 98C222 106 238 106 250 96Z" fill="#5F7132" />
+      <path d="M312 132C296 146 296 164 310 174C322 160 322 144 312 132Z" fill="#4D5D27" />
+      <path d="M358 102C376 88 394 92 400 108C384 116 368 114 358 102Z" fill="#5F7132" />
+      <path d="M222 138C202 134 188 144 188 160C206 162 218 152 222 138Z" fill="#6F823D" />
+
+      {/* Bougainvillea bract clusters */}
+      <g>
+        <path d="M286 38C268 20 246 26 248 48C266 56 282 52 286 38Z" fill="#C82D84" />
+        <path d="M294 42C312 22 332 32 326 52C310 60 296 54 294 42Z" fill="#DE4298" />
+        <path d="M290 50C274 66 284 86 304 80C310 66 302 52 290 50Z" fill="#B62374" />
+        <circle cx="290" cy="48" r="3.2" fill="#FFFDF8" />
+      </g>
+
+      <g>
+        <path d="M204 84C186 68 166 76 170 96C188 104 202 98 204 84Z" fill="#DE4298" />
+        <path d="M210 88C228 72 246 82 238 102C222 108 210 100 210 88Z" fill="#C82D84" />
+        <path d="M204 98C188 112 196 132 216 126C222 112 216 100 204 98Z" fill="#E85AA9" />
+        <circle cx="206" cy="94" r="3" fill="#FFFDF8" />
+      </g>
+
+      <g>
+        <path d="M342 122C322 104 300 112 304 134C322 144 338 136 342 122Z" fill="#DE4298" />
+        <path d="M350 128C370 110 392 120 384 144C366 152 352 142 350 128Z" fill="#C82D84" />
+        <path d="M344 138C326 156 336 178 358 172C366 156 358 140 344 138Z" fill="#B62374" />
+        <circle cx="346" cy="134" r="3.4" fill="#FFFDF8" />
+      </g>
+
+      <g>
+        <path d="M276 184C258 168 238 176 242 196C258 204 274 198 276 184Z" fill="#E85AA9" />
+        <path d="M284 188C302 172 320 182 314 202C298 208 286 200 284 188Z" fill="#C82D84" />
+        <path d="M278 198C262 212 270 232 290 226C296 212 290 200 278 198Z" fill="#DE4298" />
+        <circle cx="280" cy="194" r="3" fill="#FFFDF8" />
+      </g>
+
+      <g>
+        <path d="M366 218C346 200 324 210 328 232C346 240 362 232 366 218Z" fill="#C82D84" />
+        <path d="M374 224C394 206 414 218 406 240C388 248 376 238 374 224Z" fill="#DE4298" />
+        <path d="M368 234C350 250 360 272 382 264C388 250 382 236 368 234Z" fill="#B62374" />
+        <circle cx="370" cy="230" r="3.2" fill="#FFFDF8" />
+      </g>
+
+      {/* Loose falling bougainvillea petals */}
+      <path d="M148 196C136 188 124 194 128 206C140 210 148 204 148 196Z" fill="#DE4298" opacity="0.85" />
+      <path d="M236 268C224 260 212 266 216 278C228 282 236 276 236 268Z" fill="#C82D84" opacity="0.8" />
+    </svg>
+  )
+}
