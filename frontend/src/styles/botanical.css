@@ -3727,8 +3727,8 @@ textarea {
 }
 
 .landing-hero .botanical-tile.is-orange {
-  background: #FCECF5;
-  color: #9E1F66;
+  background: #E4EDE0;
+  color: #364418;
 }
 
 .landing-section {
@@ -3778,16 +3778,16 @@ textarea {
 }
 
 .landing-category-card:hover .landing-category-icon {
-  background: #C82D84 !important;
-  color: #FFFFFF !important;
+  background: #364418 !important;
+  color: #F6F3EB !important;
 }
 
 .landing-category-card:hover,
 .landing-service-card:hover,
 .landing-process-card:hover,
 .landing-benefit-card:hover {
-  border-color: #C82D84 !important;
-  box-shadow: 0 10px 26px rgba(54, 68, 24, 0.08) !important;
+  border-color: #5A6C2E !important;
+  box-shadow: 0 10px 26px rgba(54, 68, 24, 0.1) !important;
 }
 
 .landing-live-dot {
@@ -3800,8 +3800,8 @@ textarea {
 }
 
 .landing-pill {
-  background: #FCECF5 !important;
-  color: #9E1F66 !important;
+  background: #E4EDE0 !important;
+  color: #2F3A19 !important;
 }
 
 .landing-reviews-section {
@@ -3914,8 +3914,8 @@ textarea {
 }
 
 .landing-glass-tile.is-orange {
-  background: rgba(252, 236, 245, 0.9) !important;
-  color: #9E1F66 !important;
+  background: rgba(228, 237, 224, 0.92) !important;
+  color: #2F3A19 !important;
 }
 
 .landing-glass-tile strong {
