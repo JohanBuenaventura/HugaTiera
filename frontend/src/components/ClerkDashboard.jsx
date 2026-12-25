@@ -18,9 +18,10 @@ import {
   XCircle,
 } from 'lucide-react'
 import AppSidebar from './AppSidebar'
+import PagePhotoHero from './PagePhotoHero'
 import Modal from './Modal'
 import TransientSuccess from './TransientSuccess'
-import { GardenerCareIllustration } from './BotanicalIllustrations'
+import editorialProcess4 from '../assets/editorial-process-4.jpg'
 import { useAuth } from '../hooks/useAuth'
 import { formatPHP } from '../utils/currency'
 import { clerkApi } from '../services/clerk'
@@ -402,19 +403,22 @@ export default function ClerkDashboard({ activeTab = 'overview' }) {
     <main className="dashboard-page member-workspace" data-workspace="clerk">
       <AppSidebar />
       <section id="main-content" className="container dashboard-content">
-        <div className="botanical-hero-banner">
-          <div>
-            <p className="eyebrow" style={{ marginBottom: '4px' }}>Staff Operations Desk</p>
-            <h1>{pageHeading}</h1>
-            <p>{pageLead}</p>
-            <div className="inline-actions" style={{ marginTop: '14px' }}>
+        <PagePhotoHero
+          compact
+          image={editorialProcess4}
+          badge="Staff Operations Desk"
+          badgeIcon={ShieldCheck}
+          title={pageHeading}
+          subtitle={pageLead}
+          actions={
+            <>
               {activeTab === 'overview' && (
                 <>
-                  <Link className="button" to="/dashboard?tab=payments">
+                  <Link className="inq-hub-btn-primary" to="/dashboard?tab=payments">
                     <CreditCard size={15} />
                     {totalPendingPayments > 0 ? `Review payments (${totalPendingPayments})` : 'Payment desk'}
                   </Link>
-                  <Link className="button button-outline" to="/dashboard?tab=schedules">
+                  <Link className="inq-hub-btn-soft" to="/dashboard?tab=schedules">
                     <CalendarDays size={15} /> Manage schedule
                   </Link>
                 </>
@@ -422,18 +426,15 @@ export default function ClerkDashboard({ activeTab = 'overview' }) {
               {activeTab === 'services' && selectedGardener && (
                 <button
                   type="button"
-                  className="button"
+                  className="inq-hub-btn-primary"
                   onClick={() => { setServiceFormOpen((open) => !open); setError('') }}
                 >
                   {serviceFormOpen ? <><X size={15} /> Close form</> : <><Plus size={15} /> Add service listing</>}
                 </button>
               )}
-            </div>
-          </div>
-          <div className="botanical-hero-art">
-            <GardenerCareIllustration />
-          </div>
-        </div>
+            </>
+          }
+        />
 
         {error && <div className="form-error" role="alert" style={{ marginBottom: '16px' }}>{error}</div>}
         {notice && <TransientSuccess key={notice} message={notice} onDismiss={() => setNotice('')} style={{ marginBottom: '16px' }} />}

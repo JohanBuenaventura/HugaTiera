@@ -22,6 +22,8 @@ import { useAuth } from '../hooks/useAuth'
 import { formatStatusLabel, getStatusBadgeClass } from '../services/bookings'
 import { communicationApi } from '../services/communication'
 import AppSidebar from '../components/AppSidebar'
+import PagePhotoHero from '../components/PagePhotoHero'
+import authGardenGate from '../assets/auth-garden-gate.jpg'
 
 function getInitials(name = '') {
   const parts = String(name).trim().split(/\s+/).filter(Boolean)
@@ -446,34 +448,38 @@ export default function CommunicationPage({ mode = 'messages' }) {
     <main className={`marketplace-page protected-page${isMemberWorkspace ? ' member-workspace' : ''}`} data-workspace={user?.role}>
       <AppSidebar />
       <section className="container communication-content">
-        <div className="communication-heading">
-          <div>
-            <h1>{isNotificationsView ? 'Notifications.' : 'Messages.'}</h1>
-            <p className="communication-lead">
-              {isNotificationsView
-                ? 'Filter by what needs action, requests & offers, bookings & payments, or messages.'
-                : 'Chat directly about inquiries, offers, and confirmed schedules with project context right beside each thread.'}
-            </p>
-          </div>
-          {isNotificationsView ? (
-            <div className="inline-actions">
-              {unreadCount > 0 && (
-                <button className="button button-outline button-sm" type="button" onClick={markAllRead}>
-                  Mark all read ({unreadCount})
-                </button>
-              )}
-              {user?.role === 'clerk' ? (
-                <Link className="button button-outline button-sm" to="/dashboard?tab=payments">Open payment desk</Link>
-              ) : user?.role === 'administrator' ? (
-                <Link className="button button-outline button-sm" to="/dashboard">Back to dashboard</Link>
-              ) : (
-                <Link className="button button-outline button-sm" to="/messages">Open messages</Link>
-              )}
-            </div>
-          ) : (
-            <Link className="button button-outline button-sm" to="/notifications">View notifications</Link>
-          )}
-        </div>
+        <PagePhotoHero
+          compact
+          image={authGardenGate}
+          badge={isNotificationsView ? 'Alerts & updates' : 'Direct conversations'}
+          badgeIcon={isNotificationsView ? Bell : MessageCircle}
+          title={isNotificationsView ? 'Notifications' : 'Messages'}
+          subtitle={
+            isNotificationsView
+              ? 'Filter by what needs action, requests & offers, bookings, or messages.'
+              : 'Chat directly about inquiries, offers, and confirmed schedules.'
+          }
+          actions={
+            isNotificationsView ? (
+              <div className="inline-actions">
+                {unreadCount > 0 && (
+                  <button className="inq-hub-btn-primary" type="button" onClick={markAllRead}>
+                    Mark all read ({unreadCount})
+                  </button>
+                )}
+                {user?.role === 'clerk' ? (
+                  <Link className="inq-hub-btn-soft" to="/dashboard?tab=payments">Open payment desk</Link>
+                ) : user?.role === 'administrator' ? (
+                  <Link className="inq-hub-btn-soft" to="/dashboard">Back to dashboard</Link>
+                ) : (
+                  <Link className="inq-hub-btn-soft" to="/messages">Open messages</Link>
+                )}
+              </div>
+            ) : (
+              <Link className="inq-hub-btn-soft" to="/notifications">View notifications</Link>
+            )
+          }
+        />
 
         {error && <div className="form-error" role="alert">{error}</div>}
 

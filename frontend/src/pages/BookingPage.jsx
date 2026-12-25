@@ -20,7 +20,9 @@ import { reviewsApi } from '../services/reviews'
 import { servicesApi } from '../services/services'
 import { communicationApi } from '../services/communication'
 import AppSidebar from '../components/AppSidebar'
+import PagePhotoHero from '../components/PagePhotoHero'
 import { GardenerCareIllustration } from '../components/BotanicalIllustrations'
+import editorialProcess2 from '../assets/editorial-process-2.jpg'
 import Modal from '../components/Modal'
 import StarRating from '../components/StarRating'
 import TransientSuccess from '../components/TransientSuccess'
@@ -2229,24 +2231,25 @@ function BookingList() {
 
   return (
     <section className="container booking-content calm-list-shell">
-      <header className="calm-list-header">
-        <div>
-          <h1>Bookings</h1>
-          <p className="calm-list-subtitle">
-            Track reservations, payments, and scheduled garden work.
-          </p>
-        </div>
-
-        {user?.role === 'gardener' ? (
-          <Link className="inq-hub-btn-primary" to="/inquiries?tab=open">
-            Open requests
-          </Link>
-        ) : (
-          <Link className="inq-hub-btn-primary" to="/inquiries/new?type=general">
-            New request
-          </Link>
-        )}
-      </header>
+      <PagePhotoHero
+        compact
+        image={editorialProcess2}
+        badge="Bookings & schedule"
+        badgeIcon={CalendarDays}
+        title="Bookings"
+        subtitle="Track reservations, payments, and scheduled garden work."
+        actions={
+          user?.role === 'gardener' ? (
+            <Link className="inq-hub-btn-primary" to="/inquiries?tab=open">
+              Open requests
+            </Link>
+          ) : (
+            <Link className="inq-hub-btn-primary" to="/inquiries/new?type=general">
+              New request
+            </Link>
+          )
+        }
+      />
 
       <div className="calm-list-controls">
         <div className="calm-list-tabs" role="tablist" aria-label="Booking stages">

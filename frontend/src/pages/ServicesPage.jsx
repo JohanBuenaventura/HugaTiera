@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, Leaf, MapPin, Search } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import AppSidebar from '../components/AppSidebar'
+import PagePhotoHero from '../components/PagePhotoHero'
 import { EmptyGardenIllustration, PottedPlantIllustration } from '../components/BotanicalIllustrations'
 import terracePottedPlants from '../assets/terrace-potted-plants.jpg'
 import { useAuth } from '../hooks/useAuth'
@@ -77,25 +78,12 @@ export default function ServicesPage() {
     <main className={`marketplace-page${user ? ' protected-page' : ''}${['client', 'gardener', 'clerk'].includes(user?.role) ? ' member-workspace' : ''}`} data-workspace={user?.role || 'public'}>
       {user ? <AppSidebar /> : <PublicHeader />}
       <section className="container marketplace-content">
-        <div className="marketplace-photo-hero">
-          <img
-            src={terracePottedPlants}
-            alt=""
-            className="marketplace-photo-hero-bg"
-            aria-hidden="true"
-          />
-          <div className="marketplace-photo-hero-scrim" aria-hidden="true" />
-          <div className="marketplace-photo-hero-copy">
-            <span className="marketplace-photo-hero-badge">
-              <MapPin size={13} aria-hidden="true" />
-              Explore local help · Zamboanga City
-            </span>
-            <h1>Gardening services for your space.</h1>
-            <p>
-              Search active services from approved gardeners in Zamboanga City. Browse provider portfolios or start with an inquiry.
-            </p>
-          </div>
-        </div>
+        <PagePhotoHero
+          image={terracePottedPlants}
+          badge="Explore local help · Zamboanga City"
+          title="Gardening services for your space."
+          subtitle="Search active services from approved gardeners in Zamboanga City. Browse provider portfolios or start with an inquiry."
+        />
 
         <form className="marketplace-filters" role="search" aria-label="Filter gardening services" onSubmit={(event) => event.preventDefault()}>
           <label className="search-field">

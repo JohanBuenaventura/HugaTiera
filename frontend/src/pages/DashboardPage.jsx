@@ -53,12 +53,13 @@ import { reviewsApi } from '../services/reviews'
 import { fetchSmartRecommendations, requestRecommendationSummary } from '../services/ai'
 import { getRequestImageUrl } from '../services/requestImages'
 import AppSidebar from '../components/AppSidebar'
+import PagePhotoHero from '../components/PagePhotoHero'
 import Modal from '../components/Modal'
+import editorialAbout from '../assets/editorial-about.jpg'
+import editorialProcess1 from '../assets/editorial-process-1.jpg'
 import { formatPHP } from '../utils/currency'
 import {
   EmptyGardenIllustration,
-  GardenPlanningIllustration,
-  GardenerCareIllustration,
 } from '../components/BotanicalIllustrations'
 import ClerkDashboard from '../components/ClerkDashboard'
 import GardenerClerksPanel from '../components/GardenerClerksPanel'
@@ -2322,34 +2323,31 @@ function UserDashboard({ user, profileData, loading = false, onSaved, activeTab 
 
         {activeTab === 'overview' && !loading && (
           <>
-            <div className="botanical-hero-banner">
-              <div>
-                <p className="eyebrow">Zamboanga City · {roleLabel} Workspace</p>
-                <h2>{role === 'gardener' ? 'Grow your local gardening business.' : 'Your garden companion is ready.'}</h2>
-                <p>
-                  {role === 'gardener'
-                    ? 'Review open client leads, manage your working schedule, and confirm mutual service agreements.'
-                    : 'Compare offers from verified local gardeners, get AI garden ideas, and track every booking.'}
-                </p>
-                <div className="botanical-hero-meta">
-                  <div className="botanical-hero-meta-item">
-                    <strong>{counts.inquiries ?? 0}</strong>
-                    <span>Requests</span>
-                  </div>
-                  <div className="botanical-hero-meta-item">
-                    <strong>{counts.bookings ?? 0}</strong>
-                    <span>Bookings</span>
-                  </div>
-                  <div className="botanical-hero-meta-item">
-                    <strong>{role === 'gardener' ? (counts.services ?? 0) : (counts.unread_notifications ?? 0)}</strong>
-                    <span>{role === 'gardener' ? 'Services' : 'Alerts'}</span>
-                  </div>
+            <PagePhotoHero
+              image={editorialAbout}
+              badge={`Zamboanga City · ${roleLabel} Workspace`}
+              title={role === 'gardener' ? 'Grow your local gardening business.' : 'Your garden companion is ready.'}
+              subtitle={
+                role === 'gardener'
+                  ? 'Review open client leads, manage your working schedule, and confirm mutual service agreements.'
+                  : 'Compare offers from verified local gardeners, get AI garden ideas, and track every booking.'
+              }
+            >
+              <div className="botanical-hero-meta" style={{ marginTop: '14px' }}>
+                <div className="botanical-hero-meta-item">
+                  <strong>{counts.inquiries ?? 0}</strong>
+                  <span>Requests</span>
+                </div>
+                <div className="botanical-hero-meta-item">
+                  <strong>{counts.bookings ?? 0}</strong>
+                  <span>Bookings</span>
+                </div>
+                <div className="botanical-hero-meta-item">
+                  <strong>{role === 'gardener' ? (counts.services ?? 0) : (counts.unread_notifications ?? 0)}</strong>
+                  <span>{role === 'gardener' ? 'Services' : 'Alerts'}</span>
                 </div>
               </div>
-              <div className="botanical-hero-art">
-                {role === 'gardener' ? <GardenerCareIllustration /> : <GardenPlanningIllustration />}
-              </div>
-            </div>
+            </PagePhotoHero>
 
             <div className="botanical-feature-tiles">
               {role === 'client' ? (
@@ -3064,16 +3062,14 @@ function AdminDashboard({ summary, summaryLoading = false, onStatusChange, onUse
           </div>
         ) : (
           <>
-            <div className="botanical-hero-banner">
-              <div>
-                <p className="eyebrow">Platform Stewardship · Zamboanga City</p>
-                <h2>Keep the HugaTiera marketplace flourishing.</h2>
-                <p>Review pending gardener profiles, monitor inquiries and bookings, and keep community reports resolved.</p>
-              </div>
-              <div className="botanical-hero-art">
-                <GardenPlanningIllustration />
-              </div>
-            </div>
+            <PagePhotoHero
+              compact
+              image={editorialProcess1}
+              badge="Platform Stewardship · Zamboanga City"
+              badgeIcon={ShieldCheck}
+              title="Keep the HugaTiera marketplace flourishing."
+              subtitle="Review pending gardener profiles, monitor inquiries and bookings, and keep community reports resolved."
+            />
             <div className="stat-grid admin-stats">
               {[
                 ['Clients', counts.clients],

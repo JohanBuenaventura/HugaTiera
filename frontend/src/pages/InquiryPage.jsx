@@ -30,7 +30,9 @@ import {
 import { servicesApi } from '../services/services'
 import { communicationApi } from '../services/communication'
 import AppSidebar from '../components/AppSidebar'
+import PagePhotoHero from '../components/PagePhotoHero'
 import { GardenPlanningIllustration } from '../components/BotanicalIllustrations'
+import editorialFeature from '../assets/editorial-feature.jpg'
 import TransientSuccess from '../components/TransientSuccess'
 import { formatPHP } from '../utils/currency'
 import { OTHER_BARANGAY_VALUE, ZAMBOANGA_BARANGAYS } from '../utils/zamboangaAddress'
@@ -2783,63 +2785,51 @@ function InquiryList() {
 
   return (
     <section className="container inquiry-content inq-hub-shell">
-      <header className="inq-hub-hero">
-        <div>
-          <p className="inq-hub-eyebrow">
-            <Sparkles size={14} />
-            {activeTab === 'open' ? 'Zamboanga Open Requests' : 'Service Requests & Quotations'}
-          </p>
-          <h1>{activeTab === 'open' ? 'Browse open client requests' : 'Inquiries & offers'}</h1>
-          <p className="inq-hub-subtitle">
-            {activeTab === 'open'
-              ? 'Review local garden photos, scope estimates, and submit your quotation before a client locks an agreement.'
-              : user?.role === 'gardener'
-                ? 'Track direct client inquiries, compare your active quotations, and move approved offers into mutual agreements.'
-                : 'Manage your garden requests, compare incoming gardener offers side-by-side, and confirm mutual agreements.'}
-          </p>
-        </div>
-
-        {user?.role === 'client' && (
-          <div className="inq-hub-actions">
+      <PagePhotoHero
+        compact
+        image={editorialFeature}
+        badge={activeTab === 'open' ? 'Zamboanga Open Requests' : 'Service Requests & Quotations'}
+        badgeIcon={Sparkles}
+        title={activeTab === 'open' ? 'Browse open client requests' : 'Inquiries & offers'}
+        subtitle={
+          activeTab === 'open'
+            ? 'Review local garden photos, scope estimates, and submit your quotation.'
+            : user?.role === 'gardener'
+              ? 'Track direct client inquiries and manage your active quotations.'
+              : 'Manage your garden requests and compare incoming gardener offers.'
+        }
+        actions={
+          user?.role === 'client' ? (
             <Link className="inq-hub-btn-primary" to="/inquiries/new?type=general">
               <Plus size={16} />
               Post general request
             </Link>
-            <Link className="inq-hub-btn-soft" to="/assistant">
-              <Sparkles size={15} />
-              Plan with AI
-            </Link>
-            <Link className="inq-hub-btn-soft" to="/services">
-              Browse services
-            </Link>
-          </div>
-        )}
-
-        {user?.role === 'gardener' && (
-          <div className="inq-hub-actions">
-            <button
-              className={activeTab === 'mine' ? 'inq-hub-btn-primary' : 'inq-hub-btn-soft'}
-              type="button"
-              onClick={() => {
-                setStatusFilter('all')
-                setParams({})
-              }}
-            >
-              My inquiries & offers
-            </button>
-            <button
-              className={activeTab === 'open' ? 'inq-hub-btn-primary' : 'inq-hub-btn-soft'}
-              type="button"
-              onClick={() => {
-                setStatusFilter('all')
-                setParams({ tab: 'open' })
-              }}
-            >
-              Open requests board
-            </button>
-          </div>
-        )}
-      </header>
+          ) : user?.role === 'gardener' ? (
+            <>
+              <button
+                className={activeTab === 'mine' ? 'inq-hub-btn-primary' : 'inq-hub-btn-soft'}
+                type="button"
+                onClick={() => {
+                  setStatusFilter('all')
+                  setParams({})
+                }}
+              >
+                My inquiries
+              </button>
+              <button
+                className={activeTab === 'open' ? 'inq-hub-btn-primary' : 'inq-hub-btn-soft'}
+                type="button"
+                onClick={() => {
+                  setStatusFilter('all')
+                  setParams({ tab: 'open' })
+                }}
+              >
+                Open board
+              </button>
+            </>
+          ) : null
+        }
+      />
 
       <div className="inq-hub-stats" role="group" aria-label="Filter inquiries by stage">
         <button
