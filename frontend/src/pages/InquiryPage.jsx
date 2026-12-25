@@ -1806,27 +1806,57 @@ function InquiryDetails({ id }) {
               Message client
             </button>
           )}
-          {canRenew && (
-            <>
-              <select className="inq-hub-sort" aria-label="Renewal duration" value={renewDays} onChange={(e) => setRenewDays(e.target.value)}>
-                <option value="7">Renew 7 days</option>
-                <option value="14">Renew 14 days</option>
-                <option value="30">Renew 30 days</option>
-              </select>
-              <button className="inq-hub-btn-soft" type="button" disabled={updatingStatus} onClick={handleRenewInquiry}>
-                {updatingStatus ? 'Saving...' : (inquiry.status === 'expired' ? 'Renew expired request' : 'Extend validity')}
-              </button>
-            </>
-          )}
-          {canCloseOrCancel && user.role === 'client' && (
-            <button className="inq-hub-btn-soft" type="button" disabled={updatingStatus} onClick={() => changeInquiryStatus('cancelled')}>
-              {updatingStatus ? 'Saving...' : 'Cancel inquiry'}
-            </button>
-          )}
-          {canCloseOrCancel && (user.role === 'client' || inquiry.gardener_id === user.id) && (
-            <button className="inq-hub-btn-soft" type="button" disabled={updatingStatus} onClick={() => changeInquiryStatus('closed')}>
-              {updatingStatus ? 'Saving...' : 'Close inquiry'}
-            </button>
+          {(canRenew || (canCloseOrCancel && (user.role === 'client' || inquiry.gardener_id === user.id))) && (
+            <details className="inq-more-menu">
+              <summary className="inq-hub-btn-soft">More actions ▾</summary>
+              <div className="inq-more-dropdown">
+                {canRenew && (
+                  <div className="inq-more-group">
+                    <label className="inq-more-label">
+                      Duration
+                      <select
+                        className="inq-hub-sort"
+                        aria-label="Renewal duration"
+                        value={renewDays}
+                        onChange={(e) => setRenewDays(e.target.value)}
+                      >
+                        <option value="7">7 days</option>
+                        <option value="14">14 days</option>
+                        <option value="30">30 days</option>
+                      </select>
+                    </label>
+                    <button
+                      className="inq-more-item"
+                      type="button"
+                      disabled={updatingStatus}
+                      onClick={handleRenewInquiry}
+                    >
+                      {updatingStatus ? 'Saving...' : (inquiry.status === 'expired' ? 'Renew expired request' : 'Extend validity')}
+                    </button>
+                  </div>
+                )}
+                {canCloseOrCancel && user.role === 'client' && (
+                  <button
+                    className="inq-more-item is-danger"
+                    type="button"
+                    disabled={updatingStatus}
+                    onClick={() => changeInquiryStatus('cancelled')}
+                  >
+                    {updatingStatus ? 'Saving...' : 'Cancel inquiry'}
+                  </button>
+                )}
+                {canCloseOrCancel && (user.role === 'client' || inquiry.gardener_id === user.id) && (
+                  <button
+                    className="inq-more-item"
+                    type="button"
+                    disabled={updatingStatus}
+                    onClick={() => changeInquiryStatus('closed')}
+                  >
+                    {updatingStatus ? 'Saving...' : 'Close inquiry'}
+                  </button>
+                )}
+              </div>
+            </details>
           )}
         </div>
       </header>
@@ -1901,15 +1931,6 @@ function InquiryDetails({ id }) {
         >
           <span>Project &amp; Photos</span>
           <span className="detail-hub-tab-badge">{images.length}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeDetailTab === 'all'}
-          className={`detail-hub-tab${activeDetailTab === 'all' ? ' is-active' : ''}`}
-          onClick={() => setDetailTab('all')}
-        >
-          <span>All Sections</span>
         </button>
       </div>
 

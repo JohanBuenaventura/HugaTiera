@@ -4538,6 +4538,85 @@ textarea {
   }
 }
 
+/* Native More Actions Popover (Inquiry Details Header) */
+.inq-more-menu {
+  position: relative;
+}
+
+.inq-more-menu summary {
+  list-style: none;
+  user-select: none;
+}
+
+.inq-more-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.inq-more-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  min-width: 220px;
+  padding: 8px;
+  border: 1px solid #DFDACE;
+  border-radius: 14px;
+  background: var(--surface-white);
+  box-shadow: 0 12px 28px rgba(47, 58, 25, 0.14);
+  display: grid;
+  gap: 4px;
+}
+
+.inq-more-group {
+  display: grid;
+  gap: 6px;
+  padding-bottom: 6px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid #EFECE3;
+}
+
+.inq-more-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.inq-more-item {
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #2F3A19;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.inq-more-item:hover:not(:disabled) {
+  background: #EFF2E8;
+}
+
+.inq-more-item.is-danger {
+  color: #B42318;
+}
+
+.inq-more-item.is-danger:hover:not(:disabled) {
+  background: #FEECEB;
+}
+
+.inq-more-item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .editorial-auth-page .auth-layout {
     animation: none !important;
