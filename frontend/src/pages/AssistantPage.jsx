@@ -163,7 +163,11 @@ export default function AssistantPage() {
   const [visualInstructions, setVisualInstructions] = useState('')
   const [visualLoading, setVisualLoading] = useState(false)
   const [visualError, setVisualError] = useState('')
-  const [visualResult, setVisualResult] = useState(null)
+  const [visualConcepts, setVisualConcepts] = useState([])
+  const [selectedConceptId, setSelectedConceptId] = useState(null)
+
+  const activeVisualConcept =
+    visualConcepts.find((c) => c.id === selectedConceptId) || visualConcepts[0] || null
 
   const visualLocalPreview = useMemo(() => (visualFile ? URL.createObjectURL(visualFile) : ''), [visualFile])
 
@@ -273,12 +277,23 @@ export default function AssistantPage() {
     setVisualLoading(true)
     setVisualError('')
     try {
+      const usedInstructions = visualInstructions.trim()
       const result = await requestGardenImagePreview(
         visualUploadedOriginalId
-          ? { parentImageId: visualUploadedOriginalId, instructions: visualInstructions.trim() }
-          : { file: visualFile, instructions: visualInstructions.trim() },
+          ? { parentImageId: visualUploadedOriginalId, instructions: usedInstructions }
+          : { file: visualFile, instructions: usedInstructions },
       )
-      setVisualResult(result)
+      if (result?.generatedImage) {
+        const conceptEntry = {
+          id: result.generatedImage.id,
+          originalImage: result.originalImage,
+          generatedImage: result.generatedImage,
+          instructions: usedInstructions,
+          disclaimer: result.disclaimer || '',
+        }
+        setVisualConcepts((prev) => [conceptEntry, ...prev])
+        setSelectedConceptId(conceptEntry.id)
+      }
       if (result?.originalImage?.id) {
         setVisualUploadedOriginalId(result.originalImage.id)
       }
@@ -292,12 +307,15 @@ export default function AssistantPage() {
   }
 
   function handleUseVisualInRequest() {
-    if (!visualResult) return
-    const prefillImages = [visualResult.originalImage, visualResult.generatedImage].filter(Boolean)
+    if (!activeVisualConcept) return
+    const prefillImages = [
+      activeVisualConcept.originalImage,
+      activeVisualConcept.generatedImage,
+    ].filter(Boolean)
     navigate('/inquiries/new?type=general', {
       state: {
         prefillImages,
-        prefillDescription: visualInstructions.trim(),
+        prefillDescription: activeVisualConcept.instructions || visualInstructions.trim(),
       },
     })
   }
@@ -586,7 +604,8 @@ export default function AssistantPage() {
                             const picked = e.target.files?.[0] || null
                             setVisualFile(picked)
                             setVisualUploadedOriginalId(null)
-                            setVisualResult(null)
+                            setVisualConcepts([])
+                            setSelectedConceptId(null)
                             setVisualError('')
                           }}
                         />
@@ -632,24 +651,71 @@ export default function AssistantPage() {
                     </aside>
                   </div>
 
-                  {visualResult?.generatedImage && (
+                  {activeVisualConcept?.generatedImage && (
                     <article className="dashboard-panel assistant-answer">
-                      <p className="eyebrow">Before &amp; After visual concept</p>
+                      <div className="visual-concepts-head">
+                        <div>
+                          <p className="eyebrow">Before &amp; After visual concept</p>
+                          <h2 style={{ margin: '2px 0 0', fontSize: '18px' }}>
+                            Generated Concepts ({visualConcepts.length})
+                          </h2>
+                        </div>
+                        <button
+                          type="button"
+                          className="button button-outline button-sm"
+                          onClick={() => {
+                            setVisualInstructions('')
+                            document.getElementById('visual-edit-instructions')?.focus()
+                          }}
+                        >
+                          <Plus size={14} /> Try another concept
+                        </button>
+                      </div>
+
+                      {visualConcepts.length > 1 && (
+                        <div className="visual-concept-strip" role="tablist" aria-label="Generated garden concepts">
+                          {visualConcepts.map((concept, idx) => {
+                            const isSelected = concept.id === activeVisualConcept.id
+                            const conceptNum = visualConcepts.length - idx
+                            return (
+                              <button
+                                key={concept.id}
+                                type="button"
+                                role="tab"
+                                aria-selected={isSelected}
+                                className={`visual-concept-thumb${isSelected ? ' is-active' : ''}`}
+                                onClick={() => setSelectedConceptId(concept.id)}
+                                title={concept.instructions}
+                              >
+                                <img
+                                  src={getRequestImageUrl(concept.generatedImage.id)}
+                                  alt={`Concept ${conceptNum}`}
+                                />
+                                <div className="visual-concept-meta">
+                                  <strong>Concept #{conceptNum}</strong>
+                                  <span>{concept.instructions}</span>
+                                </div>
+                              </button>
+                            )
+                          })}
+                        </div>
+                      )}
+
                       <div className="visual-compare-grid">
                         <figure className="visual-compare-card">
                           <span className="photo-kind-badge">Before · Original Photo</span>
                           <a
-                            href={getRequestImageUrl(visualResult.originalImage.id)}
+                            href={getRequestImageUrl(activeVisualConcept.originalImage.id)}
                             target="_blank"
                             rel="noreferrer"
                             title="Open full-size original photo"
                           >
-                            <img src={getRequestImageUrl(visualResult.originalImage.id)} alt="Original uploaded yard" />
+                            <img src={getRequestImageUrl(activeVisualConcept.originalImage.id)} alt="Original uploaded yard" />
                           </a>
                           <figcaption className="visual-compare-actions">
                             <a
                               className="table-action"
-                              href={getRequestImageUrl(visualResult.originalImage.id)}
+                              href={getRequestImageUrl(activeVisualConcept.originalImage.id)}
                               target="_blank"
                               rel="noreferrer"
                             >
@@ -660,17 +726,17 @@ export default function AssistantPage() {
                         <figure className="visual-compare-card is-ai">
                           <span className="photo-kind-badge is-ai">After · AI Concept Preview</span>
                           <a
-                            href={getRequestImageUrl(visualResult.generatedImage.id)}
+                            href={getRequestImageUrl(activeVisualConcept.generatedImage.id)}
                             target="_blank"
                             rel="noreferrer"
                             title="Open full-size AI concept preview"
                           >
-                            <img src={getRequestImageUrl(visualResult.generatedImage.id)} alt="AI edited garden concept preview" />
+                            <img src={getRequestImageUrl(activeVisualConcept.generatedImage.id)} alt="AI edited garden concept preview" />
                           </a>
                           <figcaption className="visual-compare-actions">
                             <a
                               className="table-action"
-                              href={getRequestImageUrl(visualResult.generatedImage.id)}
+                              href={getRequestImageUrl(activeVisualConcept.generatedImage.id)}
                               target="_blank"
                               rel="noreferrer"
                             >
@@ -678,21 +744,24 @@ export default function AssistantPage() {
                             </a>
                             <a
                               className="table-action"
-                              href={getRequestImageUrl(visualResult.generatedImage.id)}
-                              download={`hugatiera-garden-preview-${visualResult.generatedImage.id}.png`}
+                              href={getRequestImageUrl(activeVisualConcept.generatedImage.id)}
+                              download={`hugatiera-garden-preview-${activeVisualConcept.generatedImage.id}.png`}
                             >
                               <Download size={13} /> Save preview
                             </a>
                           </figcaption>
                         </figure>
                       </div>
-                      <p className="assistant-disclaimer" style={{ marginTop: '12px' }}>
-                        {visualResult.disclaimer}
+                      <p className="field-note" style={{ marginTop: '10px', marginBottom: 0 }}>
+                        <strong>Prompt used:</strong> {activeVisualConcept.instructions}
+                      </p>
+                      <p className="assistant-disclaimer" style={{ marginTop: '8px' }}>
+                        {activeVisualConcept.disclaimer}
                       </p>
                       {user?.role === 'client' && (
                         <div className="inline-actions" style={{ marginTop: '14px' }}>
                           <button type="button" className="button button-sm" onClick={handleUseVisualInRequest}>
-                            Use these photos in a service request <ArrowRight size={15} />
+                            Use this concept in a service request <ArrowRight size={15} />
                           </button>
                           <Link className="button button-outline button-sm" to="/services">
                             Browse local gardeners
