@@ -3602,15 +3602,15 @@ textarea {
 }
 
 .landing-header.botanical-landing-header .landing-btn-amber {
-  background: #C82D84 !important;
-  border-color: #C82D84 !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 6px 16px rgba(200, 45, 132, 0.22);
+  background: #364418 !important;
+  border-color: #364418 !important;
+  color: #F6F3EB !important;
+  box-shadow: 0 6px 16px rgba(54, 68, 24, 0.22);
 }
 
 .landing-header.botanical-landing-header .landing-btn-amber:hover {
-  background: #B02272 !important;
-  border-color: #B02272 !important;
+  background: #273211 !important;
+  border-color: #273211 !important;
 }
 
 .landing-hero.botanical-landing-hero {
@@ -3624,7 +3624,7 @@ textarea {
 }
 
 .landing-hero.botanical-landing-hero::after {
-  background: radial-gradient(circle, rgba(200, 45, 132, 0.08) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(90, 108, 46, 0.08) 0%, transparent 70%);
 }
 
 .landing-bougainvillea-corner {
@@ -3639,9 +3639,9 @@ textarea {
 }
 
 .landing-hero.botanical-landing-hero .landing-hero-badge {
-  background: #FCECF5 !important;
-  color: #9E1F66 !important;
-  border: 1px solid #F3C4DE !important;
+  background: #E4EDE0 !important;
+  color: #2F3A19 !important;
+  border: 1px solid #C8D6B9 !important;
 }
 
 .landing-hero.botanical-landing-hero h1,
@@ -3659,21 +3659,21 @@ textarea {
 }
 
 .landing-hero.botanical-landing-hero .landing-hero-trust svg {
-  color: #C82D84;
+  color: #4D5D27;
 }
 
 .landing-hero .landing-btn-amber,
 .landing-cta-card .landing-btn-amber {
-  background: #C82D84 !important;
-  border-color: #C82D84 !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 8px 20px rgba(200, 45, 132, 0.24) !important;
+  background: #364418 !important;
+  border-color: #364418 !important;
+  color: #F6F3EB !important;
+  box-shadow: 0 8px 20px rgba(54, 68, 24, 0.24) !important;
 }
 
 .landing-hero .landing-btn-amber:hover,
 .landing-cta-card .landing-btn-amber:hover {
-  background: #B02272 !important;
-  border-color: #B02272 !important;
+  background: #273211 !important;
+  border-color: #273211 !important;
 }
 
 .landing-hero .landing-btn-ghost {
@@ -3692,7 +3692,7 @@ textarea {
 }
 
 .landing-hero .botanical-hero-leaf:nth-child(3n+2) {
-  color: rgba(200, 45, 132, 0.45);
+  color: rgba(90, 108, 46, 0.45);
 }
 
 .landing-hero .huga-mascot-widget {
@@ -3704,11 +3704,11 @@ textarea {
 
 .landing-hero .huga-mascot-widget:hover {
   background: #FFFFFF;
-  border-color: #C82D84;
+  border-color: #5A6C2E;
 }
 
 .landing-hero .huga-mascot-bubble small {
-  color: #C82D84;
+  color: #4D5D27;
 }
 
 .landing-hero .huga-mascot-bubble strong {
@@ -3791,7 +3791,7 @@ textarea {
 }
 
 .landing-live-dot {
-  background: #C82D84 !important;
+  background: #4D5D27 !important;
 }
 
 .landing-step-num {
@@ -3846,12 +3846,13 @@ textarea {
 /* 27. Real-Life Bougainvillea & Sunlit Grass Hero Photo */
 .landing-hero-has-photo {
   position: relative;
-  min-height: clamp(460px, 68vh, 620px);
+  min-height: calc(100vh - 72px);
   display: flex;
   align-items: center;
-  padding: 64px 0 !important;
+  padding: 56px 0 72px !important;
   overflow: hidden;
-  background: #F4EFE4 !important;
+  background: #F6F3EB !important;
+  border-bottom: 0 !important;
 }
 
 .landing-hero-photo-bg {
@@ -3870,13 +3871,20 @@ textarea {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: linear-gradient(
-    95deg,
-    rgba(250, 248, 242, 0.9) 0%,
-    rgba(246, 243, 235, 0.68) 42%,
-    rgba(246, 243, 235, 0.14) 74%,
-    rgba(246, 243, 235, 0.0) 100%
-  );
+  background:
+    linear-gradient(
+      180deg,
+      rgba(246, 243, 235, 0) 76%,
+      rgba(246, 243, 235, 0.55) 90%,
+      #F6F3EB 100%
+    ),
+    linear-gradient(
+      95deg,
+      rgba(250, 248, 242, 0.9) 0%,
+      rgba(246, 243, 235, 0.68) 42%,
+      rgba(246, 243, 235, 0.14) 74%,
+      rgba(246, 243, 235, 0.0) 100%
+    );
 }
 
 .landing-hero-has-photo .landing-hero-copy {
