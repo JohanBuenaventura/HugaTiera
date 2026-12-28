@@ -7,17 +7,19 @@ import {
   CalendarCheck,
   CalendarDays,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ClipboardList,
   CreditCard,
   Images,
+  LayoutGrid,
   Leaf,
   Loader2,
   LogOut,
   Menu,
   MessageCircle,
-  PanelLeftClose,
-  PanelLeftOpen,
   PieChart,
+  Search,
   Settings,
   ShieldCheck,
   Sparkles,
@@ -42,6 +44,8 @@ export default function AppSidebar() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
+  const [navQuery, setNavQuery] = useState('')
+  const [openFlyoutKey, setOpenFlyoutKey] = useState(null)
   const [collapsedGroups, setCollapsedGroups] = useState(() => {
     try {
       const raw = localStorage.getItem('hugatiera.sidebar.collapsedGroups')
@@ -171,9 +175,41 @@ export default function AppSidebar() {
     })
   }
 
-  const closeMobile = () => setMobileOpen(false)
+  const closeMobile = () => {
+    setMobileOpen(false)
+    setOpenFlyoutKey(null)
+  }
 
-  const renderLink = (item) => {
+  const groupIconFor = (label) => ({
+    Work: LayoutGrid,
+    'My Garden': LayoutGrid,
+    Desk: LayoutGrid,
+    Navigation: LayoutGrid,
+    'My Business': Briefcase,
+    Account: MessageCircle,
+  }[label] || LayoutGrid)
+
+  const trimmedQuery = navQuery.trim().toLowerCase()
+  const visibleLinks = trimmedQuery
+    ? links.filter((item) => item.label.toLowerCase().includes(trimmedQuery))
+    : links
+
+  const groupedLinks = (() => {
+    const hasGroups = visibleLinks.some((entry) => Boolean(entry.group))
+    const grouped = []
+    for (const item of visibleLinks) {
+      const label = hasGroups ? (item.group || 'Main') : 'Main'
+      const last = grouped[grouped.length - 1]
+      if (last && last.label === label) {
+        last.items.push(item)
+      } else {
+        grouped.push({ label, items: [item] })
+      }
+    }
+    return grouped
+  })()
+
+  const renderLink = (item, extraClass = '') => {
     const Icon = iconFor(item.label)
     const active = isActive(item)
     const destination = item.type === 'anchor' ? `/dashboard${item.href}` : item.to
@@ -182,11 +218,11 @@ export default function AppSidebar() {
         key={item.label}
         to={destination}
         onClick={closeMobile}
-        className={`${active ? 'is-active ' : ''}app-sidebar-link`}
+        className={`${active ? 'is-active ' : ''}app-sidebar-link${extraClass ? ` ${extraClass}` : ''}`}
         aria-current={active ? 'page' : undefined}
         title={collapsed ? item.label : undefined}
       >
-        <span className="app-sidebar-link-icon"><Icon size={17} strokeWidth={1.9} /></span>
+        <span className="app-sidebar-link-icon"><Icon size={17} strokeWidth={1.75} /></span>
         <span className="app-sidebar-link-label">{item.label}</span>
         {badge(item.badge)}
       </Link>
@@ -224,28 +260,38 @@ export default function AppSidebar() {
       <a className="skip-link visually-hidden" href="#main-content" onClick={skipToMainContent}>
         Skip to main content
       </a>
-      <aside className={`app-sidebar${collapsed ? ' is-collapsed' : ''}${mobileOpen ? ' is-mobile-open' : ''}`} data-user-role={user.role}>
+      <aside
+        className={`app-sidebar float-rail-sidebar${collapsed ? ' is-collapsed' : ''}${mobileOpen ? ' is-mobile-open' : ''}`}
+        data-user-role={user.role}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') setOpenFlyoutKey(null)
+        }}
+      >
+        <button
+          className="float-rail-edge-toggle"
+          type="button"
+          onClick={() => {
+            setOpenFlyoutKey(null)
+            toggleCollapsed()
+          }}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-expanded={!collapsed}
+          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+          {collapsed ? <ChevronRight size={13} strokeWidth={2.2} /> : <ChevronLeft size={13} strokeWidth={2.2} />}
+        </button>
+
         <div className="app-sidebar-topline">
           <Link
             className="brand app-sidebar-brand"
             to={user?.role === 'client' ? '/services' : '/dashboard'}
             onClick={closeMobile}
             aria-label={user?.role === 'client' ? 'HugaTiera marketplace' : 'HugaTiera dashboard'}
-            title={collapsed ? (user?.role === 'client' ? 'HugaTiera marketplace' : 'HugaTiera dashboard') : undefined}
+            title={collapsed ? 'HugaTiera' : undefined}
           >
-            <span className="brand-mark" aria-hidden="true"><Leaf size={18} /></span>
+            <span className="brand-mark" aria-hidden="true"><Leaf size={18} strokeWidth={2.1} /></span>
             <span className="app-sidebar-brand-label">Huga<span>Tiera</span></span>
           </Link>
-          <button
-            className="app-sidebar-toggle"
-            type="button"
-            onClick={toggleCollapsed}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-expanded={!collapsed}
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          >
-            {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
-          </button>
           <button
             className="app-sidebar-mobile-toggle"
             type="button"
@@ -256,26 +302,124 @@ export default function AppSidebar() {
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
+
         <div className="app-sidebar-drawer">
+          <div className="float-rail-search-wrap">
+            {collapsed ? (
+              <Link
+                to="/services"
+                className="float-rail-search-btn"
+                aria-label="Search marketplace services"
+                title="Search services"
+              >
+                <Search size={17} strokeWidth={1.8} />
+              </Link>
+            ) : (
+              <label className="float-rail-search-input" aria-label="Filter navigation">
+                <Search size={15} strokeWidth={1.8} aria-hidden="true" />
+                <input
+                  type="search"
+                  value={navQuery}
+                  onChange={(e) => setNavQuery(e.target.value)}
+                  placeholder="Search..."
+                />
+                {navQuery && (
+                  <button
+                    type="button"
+                    className="float-rail-search-clear"
+                    aria-label="Clear search"
+                    onClick={() => setNavQuery('')}
+                  >
+                    <X size={12} />
+                  </button>
+                )}
+              </label>
+            )}
+          </div>
+
           <nav className="app-sidebar-nav" aria-label="Application navigation">
-            {(() => {
-              const hasGroups = links.some((entry) => Boolean(entry.group))
-              const grouped = []
-              for (const item of links) {
-                const label = hasGroups ? (item.group || 'Navigation') : 'Navigation'
-                const last = grouped[grouped.length - 1]
-                if (last && last.label === label) {
-                  last.items.push(item)
-                } else {
-                  grouped.push({ label, items: [item] })
-                }
-              }
-              return grouped.map((section, sectionIdx) => {
+            {groupedLinks.length === 0 ? (
+              <p className="float-rail-empty">No matching links.</p>
+            ) : (
+              groupedLinks.map((section, sectionIdx) => {
                 const groupKey = `${user.role}:${section.label}`
-                const isGroupCollapsed = !collapsed && Boolean(collapsedGroups[groupKey])
+                const isGroupCollapsed = !collapsed && !trimmedQuery && Boolean(collapsedGroups[groupKey])
                 const groupUnread = section.items.reduce((sum, entry) => sum + Number(entry.badge || 0), 0)
+                const groupHasActive = section.items.some((entry) => isActive(entry))
+                const GroupIcon = groupIconFor(section.label)
+                const flyoutOpen = collapsed && openFlyoutKey === groupKey
+
+                if (collapsed) {
+                  return (
+                    <div
+                      key={groupKey}
+                      className={`float-rail-group${sectionIdx > 0 ? ' has-divider' : ''}`}
+                      onMouseEnter={() => setOpenFlyoutKey(groupKey)}
+                      onMouseLeave={() => setOpenFlyoutKey((prev) => (prev === groupKey ? null : prev))}
+                    >
+                      <span className="float-rail-section-label">{section.label}</span>
+                      <button
+                        type="button"
+                        className={`float-rail-group-tile${groupHasActive ? ' is-active' : ''}`}
+                        aria-expanded={flyoutOpen}
+                        aria-label={section.label}
+                        onClick={() => setOpenFlyoutKey((prev) => (prev === groupKey ? null : groupKey))}
+                      >
+                        <GroupIcon size={19} strokeWidth={1.8} />
+                        {groupUnread > 0 && <span className="float-rail-dot" aria-hidden="true" />}
+                      </button>
+
+                      <div className={`float-rail-flyout${flyoutOpen ? ' is-open' : ''}`} role="menu" aria-label={section.label}>
+                        <div className="float-rail-flyout-card">
+                          <span className="float-rail-flyout-title">{section.label}</span>
+                          {section.items.map((item) => {
+                            const active = isActive(item)
+                            const destination = item.type === 'anchor' ? `/dashboard${item.href}` : item.to
+                            return (
+                              <Link
+                                key={item.label}
+                                to={destination}
+                                role="menuitem"
+                                onClick={closeMobile}
+                                className={`float-rail-flyout-item${active ? ' is-active' : ''}`}
+                              >
+                                <span>{item.label}</span>
+                                {badge(item.badge)}
+                              </Link>
+                            )
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="float-rail-icon-stack">
+                        {section.items.map((item) => {
+                          const Icon = iconFor(item.label)
+                          const active = isActive(item)
+                          const destination = item.type === 'anchor' ? `/dashboard${item.href}` : item.to
+                          return (
+                            <Link
+                              key={item.label}
+                              to={destination}
+                              onClick={closeMobile}
+                              className={`float-rail-mini-link${active ? ' is-active' : ''}`}
+                              aria-label={item.label}
+                              title={item.label}
+                            >
+                              <Icon size={17} strokeWidth={1.75} />
+                              {item.badge > 0 && <span className="float-rail-dot" aria-hidden="true" />}
+                            </Link>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )
+                }
+
                 return (
-                  <div key={groupKey} className={`app-sidebar-group${isGroupCollapsed ? ' is-group-collapsed' : ''}`}>
+                  <div
+                    key={groupKey}
+                    className={`app-sidebar-group float-rail-exp-group${sectionIdx > 0 ? ' has-divider' : ''}${isGroupCollapsed ? ' is-group-collapsed' : ''}`}
+                  >
                     <button
                       type="button"
                       className={`app-sidebar-section-btn${sectionIdx > 0 ? ' is-secondary' : ''}`}
@@ -288,7 +432,7 @@ export default function AppSidebar() {
                           <b className="notification-badge">{groupUnread > 99 ? '99+' : groupUnread}</b>
                         )}
                         <span className="app-sidebar-section-chevron-wrap" aria-hidden="true">
-                          <ChevronDown size={15} className="app-sidebar-section-chevron" />
+                          <ChevronDown size={14} className="app-sidebar-section-chevron" />
                         </span>
                       </span>
                     </button>
@@ -297,15 +441,16 @@ export default function AppSidebar() {
                       aria-hidden={isGroupCollapsed}
                       inert={isGroupCollapsed ? '' : undefined}
                     >
-                      <div className="app-sidebar-group-items">
-                        {section.items.map(renderLink)}
+                      <div className="app-sidebar-group-items float-rail-tree">
+                        {section.items.map((item) => renderLink(item, 'float-rail-tree-link'))}
                       </div>
                     </div>
                   </div>
                 )
               })
-            })()}
+            )}
           </nav>
+
           <div className="app-sidebar-footer">
             <div className="app-sidebar-role">
               <span className="app-sidebar-avatar" aria-hidden="true">{user.firstName?.slice(0, 1) || 'H'}</span>
@@ -320,7 +465,7 @@ export default function AppSidebar() {
               onClick={() => setLogoutConfirmOpen(true)}
               title={collapsed ? 'Log out' : undefined}
             >
-              <LogOut size={16} />
+              <LogOut size={16} strokeWidth={1.8} />
               <span className="app-sidebar-link-label">Log out</span>
             </button>
           </div>
