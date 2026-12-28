@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { ArrowRight, Leaf, MapPin, Search } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowRight, ChevronDown, Leaf, MapPin, Search, X } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import AppSidebar from '../components/AppSidebar'
 import PagePhotoHero from '../components/PagePhotoHero'
@@ -8,6 +8,129 @@ import terracePottedPlants from '../assets/terrace-potted-plants.jpg'
 import { useAuth } from '../hooks/useAuth'
 import { servicesApi } from '../services/services'
 import { ZAMBOANGA_BARANGAYS } from '../utils/zamboangaAddress'
+
+const POPULAR_BARANGAYS = ['Tetuan', 'Guiwan', 'Tumaga', 'Sta. Maria', 'Putik', 'Pasonanca']
+
+function BarangayFilterDropdown({ value, onChange }) {
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const wrapperRef = useRef(null)
+
+  useEffect(() => {
+    if (!open) return undefined
+    function handleClickOutside(event) {
+      if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
+        setOpen(false)
+      }
+    }
+    function handleEscape(event) {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleEscape)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleEscape)
+    }
+  }, [open])
+
+  const trimmed = query.trim().toLowerCase()
+  const filteredBarangays = trimmed
+    ? ZAMBOANGA_BARANGAYS.filter((b) => b.toLowerCase().includes(trimmed)).slice(0, 12)
+    : POPULAR_BARANGAYS.filter((b) => ZAMBOANGA_BARANGAYS.includes(b))
+
+  function selectArea(nextValue) {
+    onChange(nextValue)
+    setOpen(false)
+    setQuery('')
+  }
+
+  return (
+    <div className="brgy-dropdown" ref={wrapperRef}>
+      <button
+        type="button"
+        className="brgy-dropdown-trigger"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+      >
+        <MapPin size={15} className="brgy-dropdown-pin" aria-hidden="true" />
+        <span className={`brgy-dropdown-label${value ? ' has-value' : ''}`}>
+          {value || 'All barangays'}
+        </span>
+        {value ? (
+          <span
+            role="button"
+            tabIndex={0}
+            className="brgy-dropdown-clear"
+            aria-label="Clear barangay filter"
+            onClick={(e) => {
+              e.stopPropagation()
+              selectArea('')
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.stopPropagation()
+                e.preventDefault()
+                selectArea('')
+              }
+            }}
+          >
+            <X size={13} />
+          </span>
+        ) : (
+          <ChevronDown size={15} className={`brgy-dropdown-chevron${open ? ' is-open' : ''}`} aria-hidden="true" />
+        )}
+      </button>
+
+      {open && (
+        <div className="brgy-dropdown-popover" role="listbox" aria-label="Choose barangay">
+          <div className="brgy-dropdown-search">
+            <Search size={14} aria-hidden="true" />
+            <input
+              type="search"
+              autoFocus
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search barangay..."
+              aria-label="Search barangay"
+            />
+          </div>
+          <div className="brgy-dropdown-list">
+            <button
+              type="button"
+              role="option"
+              aria-selected={!value}
+              className={`brgy-dropdown-option${!value ? ' is-selected' : ''}`}
+              onClick={() => selectArea('')}
+            >
+              All barangays
+            </button>
+            {filteredBarangays.length === 0 ? (
+              <p className="brgy-dropdown-empty">No barangay found.</p>
+            ) : (
+              filteredBarangays.map((brgy) => (
+                <button
+                  key={brgy}
+                  type="button"
+                  role="option"
+                  aria-selected={value === brgy}
+                  className={`brgy-dropdown-option${value === brgy ? ' is-selected' : ''}`}
+                  onClick={() => selectArea(brgy)}
+                >
+                  {brgy}
+                </button>
+              ))
+            )}
+          </div>
+          {!trimmed && (
+            <p className="brgy-dropdown-hint">Type above to search all barangays.</p>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
 
 function PublicHeader() {
   return (
@@ -108,16 +231,14 @@ export default function ServicesPage() {
             <option value="">All categories</option>
             {categories.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}
           </select>
-          <input
-            aria-label="Filter by service area"
-            list="zamboanga-barangays-marketplace"
-            placeholder="Service area (e.g. Tetuan)"
+          <BarangayFilterDropdown
             value={filters.serviceArea}
-            onChange={changeFilter('serviceArea')}
+            onChange={(nextArea) => {
+              setLoading(true)
+              setPagination((current) => ({ ...current, page: 1 }))
+              setFilters((current) => ({ ...current, serviceArea: nextArea }))
+            }}
           />
-          <datalist id="zamboanga-barangays-marketplace">
-            {ZAMBOANGA_BARANGAYS.map((brgy) => <option key={brgy} value={brgy} />)}
-          </datalist>
           <select aria-label="Sort services" value={filters.sort} onChange={changeFilter('sort')}>
             <option value="newest">Newest first</option>
             <option value="price_low">Lowest price</option>
