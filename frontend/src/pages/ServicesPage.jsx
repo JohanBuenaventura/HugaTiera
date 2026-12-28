@@ -89,6 +89,20 @@ export default function ServicesPage() {
           <label className="search-field">
             <Search size={17} aria-hidden="true" />
             <input aria-label="Search services, gardeners, or keywords" placeholder="Search services, gardeners, or keywords" value={filters.keyword} onChange={changeFilter('keyword')} />
+            {filters.keyword && (
+              <button
+                type="button"
+                className="inq-hub-search-clear"
+                aria-label="Clear search"
+                onClick={() => {
+                  setLoading(true)
+                  setPagination((current) => ({ ...current, page: 1 }))
+                  setFilters((current) => ({ ...current, keyword: '' }))
+                }}
+              >
+                ×
+              </button>
+            )}
           </label>
           <select aria-label="Filter by category" value={filters.categoryId} onChange={changeFilter('categoryId')}>
             <option value="">All categories</option>
