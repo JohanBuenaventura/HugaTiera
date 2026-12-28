@@ -4785,6 +4785,179 @@ textarea {
   color: #2F3A19 !important;
 }
 
+/* 33. Unified Global Button Hierarchy (Whitewash & Olive Green) */
+.button,
+.profile-form .button,
+.auth-form .button,
+.inq-hub-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 9px 18px;
+  border: 1px solid #364418;
+  border-radius: var(--radius-pill);
+  background: #364418;
+  color: #F6F3EB;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.005em;
+  text-decoration: none;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease, color 0.16s ease;
+}
+
+.button:hover:not(:disabled),
+.profile-form .button:hover:not(:disabled),
+.auth-form .button:hover:not(:disabled),
+.inq-hub-btn-primary:hover:not(:disabled) {
+  background: #273211;
+  border-color: #273211;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(54, 68, 24, 0.16);
+  transform: translateY(-1px);
+}
+
+.button-outline,
+.dashboard-page .button-outline,
+.marketplace-page .button-outline,
+.inq-hub-btn-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid #CFC9B8;
+  border-radius: var(--radius-pill);
+  background: #FCFBF7;
+  color: #2F3A19;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease, color 0.16s ease;
+}
+
+.button-outline:hover:not(:disabled),
+.dashboard-page .button-outline:hover:not(:disabled),
+.marketplace-page .button-outline:hover:not(:disabled),
+.inq-hub-btn-soft:hover:not(:disabled) {
+  background: #EFECE3;
+  border-color: #8D947A;
+  color: #273211;
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+
+.button-sm {
+  min-height: 34px;
+  padding: 6px 14px;
+  font-size: 13px;
+}
+
+.table-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid #D5CFC0;
+  border-radius: var(--radius-pill);
+  background: #FCFBF7;
+  color: #2F3A19;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.table-action:hover:not(:disabled) {
+  background: #EFECE3;
+  border-color: #8D947A;
+  color: #273211;
+  text-decoration: none;
+}
+
+.button-danger,
+.table-action-danger {
+  background: #FCFBF7;
+  border: 1px solid #E5B9B5;
+  color: #B42318;
+  box-shadow: none;
+}
+
+.button-danger:hover:not(:disabled),
+.table-action-danger:hover:not(:disabled) {
+  background: #FEECEB;
+  border-color: #B42318;
+  color: #912018;
+  box-shadow: none;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 5px 10px 5px 6px;
+  margin-left: -6px;
+  border-radius: var(--radius-pill);
+  color: #4D5D27;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.back-link:hover {
+  background: #EFECE3;
+  color: #273211;
+  text-decoration: none;
+}
+
+.button:focus-visible,
+.button-outline:focus-visible,
+.button-danger:focus-visible,
+.inq-hub-btn-primary:focus-visible,
+.inq-hub-btn-soft:focus-visible,
+.table-action:focus-visible,
+.table-action-danger:focus-visible,
+.back-link:focus-visible,
+.detail-hub-tab:focus-visible,
+.calm-list-tab:focus-visible {
+  outline: 2px solid #364418;
+  outline-offset: 2px;
+}
+
+.button:active:not(:disabled),
+.button-outline:active:not(:disabled),
+.button-danger:active:not(:disabled),
+.table-action:active:not(:disabled),
+.inq-hub-btn-primary:active:not(:disabled),
+.inq-hub-btn-soft:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.button:disabled,
+.button-outline:disabled,
+.button-danger:disabled,
+.inq-hub-btn-primary:disabled,
+.inq-hub-btn-soft:disabled,
+.table-action:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .editorial-auth-page .auth-layout {
     animation: none !important;
