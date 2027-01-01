@@ -5994,3 +5994,765 @@ svg.lucide[width='14'] {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   37. Non-PC & Touch-First Navigation Upgrade
+       Targets phones, foldables, tablets (incl. large coarse-pointer iPads),
+       and smartwatches ONLY. Desktop PCs (min-width: 1025px, fine pointer,
+       hover) remain strictly on Section 35/36 floating rail sidebar.
+   ========================================================================== */
+
+/* Desktop PC safety defaults: never show touch-only helpers */
+.touch-drawer-backdrop,
+.touch-collapsing-title,
+.touch-swipe-back-indicator,
+.touch-longpress-popover,
+.touch-search-backdrop {
+  display: none;
+}
+
+@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+  /* Reset desktop rail geometry so 901–1024px & large touch tablets use touch nav */
+  .app-sidebar.float-rail-sidebar,
+  .app-sidebar.float-rail-sidebar.is-collapsed,
+  .member-workspace .app-sidebar.float-rail-sidebar[data-user-role='client'],
+  .member-workspace .app-sidebar.float-rail-sidebar[data-user-role='client'].is-collapsed,
+  .member-workspace .app-sidebar.float-rail-sidebar[data-user-role='gardener'],
+  .member-workspace .app-sidebar.float-rail-sidebar[data-user-role='gardener'].is-collapsed,
+  .member-workspace .app-sidebar.float-rail-sidebar[data-user-role='clerk'],
+  .member-workspace .app-sidebar.float-rail-sidebar[data-user-role='clerk'].is-collapsed,
+  .app-sidebar.float-rail-sidebar[data-user-role='administrator'] {
+    position: sticky !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    z-index: 62 !important;
+    transition: none !important;
+  }
+
+  .float-rail-edge-toggle,
+  .float-rail-flyout,
+  .float-rail-icon-stack,
+  .float-rail-section-label,
+  .float-rail-group-tile {
+    display: none !important;
+  }
+
+  .protected-page > .container,
+  .dashboard-page > .dashboard-content,
+  .member-workspace > .container,
+  .member-workspace > .dashboard-content,
+  .app-sidebar.float-rail-sidebar.is-collapsed + .container,
+  .app-sidebar.float-rail-sidebar.is-collapsed + .dashboard-content,
+  .member-workspace > .app-sidebar.float-rail-sidebar.is-collapsed ~ .container,
+  .member-workspace > .app-sidebar.float-rail-sidebar.is-collapsed ~ .dashboard-content {
+    width: 100% !important;
+    margin-left: 0 !important;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .assistant-gemini-workspace,
+  .app-sidebar.float-rail-sidebar.is-collapsed ~ .assistant-gemini-workspace,
+  .app-sidebar.is-collapsed ~ .assistant-gemini-workspace {
+    width: 100% !important;
+    margin-left: 0 !important;
+    height: calc(100vh - 56px) !important;
+    height: calc(100dvh - 56px) !important;
+    padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* --- 37a. Slim Sticky Top Bar & Collapsing Title --- */
+  .float-rail-sidebar .app-sidebar-topline,
+  .float-rail-sidebar:not(.is-collapsed) .app-sidebar-topline {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px;
+    width: 100% !important;
+    min-height: 54px;
+    margin: 0 !important;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 8px !important;
+    background: rgba(246, 243, 235, 0.72);
+    border-bottom: 1px solid transparent !important;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .float-rail-sidebar.has-collapsing-title .app-sidebar-topline {
+    background: rgba(252, 251, 247, 0.9);
+    border-bottom-color: var(--alpha-border, rgba(47, 58, 25, 0.12)) !important;
+    box-shadow: 0 6px 20px rgba(47, 58, 25, 0.06);
+  }
+
+  .float-rail-sidebar.is-collapsed .app-sidebar-brand-label {
+    display: inline !important;
+  }
+
+  .touch-collapsing-title {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--olive-ink, #2F3A19);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .touch-collapsing-title.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .float-rail-sidebar.has-collapsing-title .app-sidebar-brand-label {
+    display: none !important;
+  }
+
+  .app-sidebar-mobile-toggle {
+    display: grid !important;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--alpha-border-subtle, rgba(47, 58, 25, 0.08));
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--olive-ink, #2F3A19);
+    flex-shrink: 0;
+  }
+
+  /* --- 37b. Slide-Over Side Menu (left edge sheet) --- */
+  .touch-drawer-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 84;
+    background: rgba(28, 36, 16, 0.36);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    animation: touchFadeIn 0.2s ease both;
+  }
+
+  .float-rail-sidebar .app-sidebar-drawer {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    right: auto !important;
+    z-index: 88 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: min(304px, 84vw) !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: none !important;
+    padding: calc(18px + env(safe-area-inset-top, 0px)) 14px calc(22px + env(safe-area-inset-bottom, 0px)) !important;
+    border: 0 !important;
+    border-right: 1px solid var(--alpha-border, rgba(47, 58, 25, 0.12)) !important;
+    border-radius: 0 24px 24px 0 !important;
+    background: var(--whitewash-card, #FCFBF7) !important;
+    box-shadow: 18px 0 44px rgba(28, 36, 16, 0.16) !important;
+    transform: translateX(-104%);
+    visibility: hidden;
+    pointer-events: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.26s ease;
+  }
+
+  .float-rail-sidebar.is-mobile-open .app-sidebar-drawer {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .float-rail-sidebar.is-collapsed .app-sidebar-role-copy,
+  .float-rail-sidebar.is-collapsed .app-sidebar-logout .app-sidebar-link-label {
+    display: inline-flex !important;
+  }
+
+  .float-rail-sidebar.is-collapsed .app-sidebar-logout {
+    width: 100% !important;
+    height: auto !important;
+    padding: 10px 12px !important;
+    justify-content: flex-start !important;
+  }
+
+  .float-rail-sidebar .app-sidebar-nav {
+    display: flex !important;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    overflow-y: auto;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 8px, #000 calc(100% - 12px), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 8px, #000 calc(100% - 12px), transparent 100%);
+  }
+
+  /* --- 37c. Floating Pill Tab Bar --- */
+  .mobile-bottom-nav.touch-floating-pill {
+    position: fixed;
+    left: 50%;
+    right: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 72;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: auto;
+    max-width: calc(100vw - 24px);
+    padding: 6px;
+    border-radius: 999px;
+    border: 1px solid var(--alpha-border, rgba(47, 58, 25, 0.12));
+    background: rgba(255, 255, 255, 0.9);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 12px 32px rgba(47, 58, 25, 0.14), 0 2px 6px rgba(47, 58, 25, 0.06);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s ease,
+      padding 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.2s ease;
+  }
+
+  .mobile-bottom-nav.touch-floating-pill.is-shrunk {
+    padding: 4px;
+    box-shadow: 0 8px 22px rgba(47, 58, 25, 0.12);
+  }
+
+  .mobile-bottom-nav.touch-floating-pill.is-keyboard-open {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 110%);
+  }
+
+  .touch-pill-track {
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: repeat(var(--pill-count, 4), minmax(56px, 72px));
+    align-items: center;
+    border-radius: 999px;
+  }
+
+  .touch-pill-indicator {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: calc(100% / var(--pill-count, 4));
+    border-radius: 999px;
+    background: var(--olive-soft, #E6ECDC);
+    border: 1px solid rgba(77, 93, 39, 0.12);
+    transform: translateX(calc(var(--active-idx, 0) * 100%));
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .mobile-bottom-nav.touch-floating-pill .touch-pill-tab {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 52px;
+    min-height: 48px;
+    padding: 5px 6px;
+    border-radius: 999px;
+    color: var(--olive-muted, #5C634E);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.1;
+    text-decoration: none;
+    background: transparent !important;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition: color 0.18s ease, min-height 0.2s cubic-bezier(0.22, 1, 0.36, 1), padding 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mobile-bottom-nav.touch-floating-pill.is-shrunk .touch-pill-tab {
+    min-height: 44px;
+    padding: 4px;
+    gap: 0;
+  }
+
+  .mobile-bottom-nav.touch-floating-pill .touch-pill-tab.is-active {
+    color: var(--olive-primary, #364418);
+    font-weight: 700;
+  }
+
+  .touch-pill-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .touch-pill-tab.is-active .touch-pill-icon {
+    transform: translateY(-1px) scale(1.08);
+  }
+
+  .touch-pill-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-height: 14px;
+    opacity: 1;
+    transition: opacity 0.16s ease, max-height 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mobile-bottom-nav.touch-floating-pill.is-shrunk .touch-pill-label {
+    opacity: 0;
+    max-height: 0;
+    pointer-events: none;
+  }
+
+  .mobile-bottom-nav.touch-floating-pill .mobile-nav-badge {
+    position: absolute;
+    top: -6px;
+    right: -10px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--earthy-orange, #D8A16F);
+    color: #261B10;
+    font-size: 9.5px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 0 2px #FFFFFF;
+  }
+
+  .touch-badge-pulse {
+    animation: touchBadgePulse 0.38s cubic-bezier(0.22, 1, 0.36, 1) 1;
+  }
+
+  /* Integrated thumb-reach circular Search / Menu button */
+  .touch-pill-action {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--alpha-border, rgba(47, 58, 25, 0.12));
+    border-radius: 999px;
+    background: var(--whitewash-soft, #EFECE3);
+    color: var(--olive-ink, #2F3A19);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .touch-pill-action:hover,
+  .touch-pill-action.is-active {
+    background: var(--olive-primary, #364418);
+    color: #FFFFFF;
+    border-color: transparent;
+  }
+
+  .touch-pill-action:active {
+    transform: scale(0.94);
+  }
+
+  /* Offset floating AI chat launcher above pill */
+  .ai-chat-dock {
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 14px !important;
+  }
+
+  /* --- 37d. Thumb-Reach Bottom Search Sheet --- */
+  .touch-search-backdrop {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    position: fixed;
+    inset: 0;
+    z-index: 92;
+    background: rgba(28, 36, 16, 0.36);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+    animation: touchFadeIn 0.18s ease both;
+  }
+
+  .touch-search-sheet {
+    width: min(560px, 100%);
+    max-height: 76dvh;
+    padding: 10px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+    border-top-left-radius: 24px;
+    border-top-right-radius: 24px;
+    border: 1px solid var(--alpha-border, rgba(47, 58, 25, 0.12));
+    border-bottom: 0;
+    background: var(--whitewash-card, #FCFBF7);
+    box-shadow: 0 -16px 40px rgba(28, 36, 16, 0.16);
+    display: grid;
+    gap: 12px;
+    overflow-y: auto;
+    animation: touchSheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .touch-search-handle {
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(47, 58, 25, 0.18);
+    justify-self: center;
+  }
+
+  .touch-search-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Concentric: sheet 24px - pad 14px = 10px -> rounded pill 14px field */
+  .touch-search-field {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 12px;
+    border-radius: 14px;
+    border: 1px solid var(--alpha-border, rgba(47, 58, 25, 0.12));
+    background: #FFFFFF;
+    color: var(--olive-muted, #5C634E);
+  }
+
+  .touch-search-field:focus-within {
+    border-color: var(--olive-accent, #4D5D27);
+    box-shadow: 0 0 0 3px rgba(77, 93, 39, 0.12);
+  }
+
+  .touch-search-field input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--olive-ink, #2F3A19);
+    font-size: 15px;
+  }
+
+  .touch-search-clear {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--whitewash-soft, #EFECE3);
+    color: var(--olive-ink, #2F3A19);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .touch-search-cancel {
+    min-height: 44px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--olive-primary, #364418);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .touch-search-market-action {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--alpha-border, rgba(47, 58, 25, 0.12));
+    border-radius: 12px;
+    background: var(--olive-soft, #E6ECDC);
+    color: var(--olive-primary, #364418);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .touch-search-market-action span {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .touch-search-results {
+    display: grid;
+    gap: 4px;
+  }
+
+  .touch-search-section-label {
+    padding: 2px 6px 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--olive-muted, #5C634E);
+  }
+
+  .touch-search-result-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    color: var(--olive-ink, #2F3A19);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.14s ease;
+  }
+
+  .touch-search-result-row:hover,
+  .touch-search-result-row:active {
+    background: var(--whitewash-soft, #EFECE3);
+  }
+
+  .touch-search-result-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: #FFFFFF;
+    border: 1px solid var(--alpha-border-subtle, rgba(47, 58, 25, 0.08));
+    display: grid;
+    place-items: center;
+    color: var(--olive-accent, #4D5D27);
+    flex-shrink: 0;
+  }
+
+  .touch-search-result-row .notification-badge {
+    margin-left: auto;
+  }
+
+  .touch-search-empty {
+    margin: 4px 6px;
+    font-size: 13px;
+    color: var(--olive-muted, #5C634E);
+  }
+
+  /* --- 37e. Long-Press Quick-Actions Popover --- */
+  .touch-longpress-popover {
+    position: fixed;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 90;
+    min-width: 196px;
+    max-width: calc(100vw - 24px);
+    padding: 6px;
+    border-radius: 18px;
+    border: 1px solid var(--alpha-border, rgba(47, 58, 25, 0.12));
+    background: rgba(255, 255, 255, 0.96);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 16px 38px rgba(47, 58, 25, 0.18);
+    display: grid;
+    gap: 2px;
+    animation: touchPopoverIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .touch-longpress-title {
+    padding: 6px 10px 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--olive-muted, #5C634E);
+  }
+
+  /* Concentric: popover 18px - pad 6px = 12px */
+  .touch-longpress-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--olive-ink, #2F3A19);
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+  }
+
+  .touch-longpress-item:hover,
+  .touch-longpress-item:active {
+    background: var(--olive-soft, #E6ECDC);
+    color: var(--olive-primary, #364418);
+  }
+
+  /* --- 37f. Swipe-Back Floating Edge Indicator --- */
+  .touch-swipe-back-indicator {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    left: 12px;
+    top: 50%;
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    border: 1px solid var(--alpha-border, rgba(47, 58, 25, 0.12));
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--olive-primary, #364418);
+    box-shadow: 0 10px 26px rgba(47, 58, 25, 0.18);
+    z-index: 95;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-56px, -50%) scale(0.85);
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+
+  .touch-swipe-back-indicator.is-ready {
+    background: var(--olive-primary, #364418);
+    color: #FFFFFF;
+    border-color: transparent;
+  }
+}
+
+/* --- 37g. Compact Smartwatch / Ultra-Small Viewport Tier (<= 340px) --- */
+@media (max-width: 340px) {
+  body {
+    min-width: 0;
+  }
+
+  .mobile-bottom-nav.touch-floating-pill,
+  .mobile-bottom-nav.touch-floating-pill.is-watch {
+    gap: 4px;
+    padding: 4px;
+    max-width: calc(100vw - 12px);
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .touch-pill-track {
+    grid-template-columns: repeat(var(--pill-count, 3), 38px);
+  }
+
+  .mobile-bottom-nav.touch-floating-pill .touch-pill-tab {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 4px;
+    gap: 0;
+  }
+
+  .touch-pill-label {
+    display: none !important;
+  }
+
+  .touch-pill-action {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  .touch-longpress-popover {
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+    min-width: 170px;
+  }
+
+  .float-rail-sidebar .app-sidebar-topline {
+    padding: 6px 10px !important;
+    min-height: 46px;
+  }
+
+  .app-sidebar-mobile-toggle {
+    min-width: 36px;
+    min-height: 36px;
+  }
+}
+
+/* --- 37h. Keyframes & Reduced Motion --- */
+@keyframes touchFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes touchSheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes touchPopoverIn {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translate(-50%, 8px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes touchBadgePulse {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.26); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-bottom-nav.touch-floating-pill,
+  .touch-pill-indicator,
+  .touch-pill-tab,
+  .touch-pill-icon,
+  .touch-pill-label,
+  .touch-pill-action,
+  .touch-collapsing-title,
+  .float-rail-sidebar .app-sidebar-drawer,
+  .touch-drawer-backdrop,
+  .touch-search-backdrop,
+  .touch-search-sheet,
+  .touch-longpress-popover,
+  .touch-badge-pulse,
+  .touch-swipe-back-indicator {
+    animation: none !important;
+    transition: none !important;
+  }
+  .touch-pill-tab.is-active .touch-pill-icon {
+    transform: none !important;
+  }
+}
