@@ -54,15 +54,16 @@ function BarangayFilterDropdown({ value, onChange }) {
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
       >
-        <MapPin size={15} className="brgy-dropdown-pin" aria-hidden="true" />
+        <MapPin size={15} strokeWidth={1.75} className="brgy-dropdown-pin" aria-hidden="true" />
         <span className={`brgy-dropdown-label${value ? ' has-value' : ''}`}>
           {value || 'All barangays'}
         </span>
         {value ? (
           <span
+            key="clear"
             role="button"
             tabIndex={0}
-            className="brgy-dropdown-clear"
+            className="brgy-dropdown-clear icon-swap"
             aria-label="Clear barangay filter"
             onClick={(e) => {
               e.stopPropagation()
@@ -76,17 +77,23 @@ function BarangayFilterDropdown({ value, onChange }) {
               }
             }}
           >
-            <X size={13} />
+            <X size={13} strokeWidth={2} />
           </span>
         ) : (
-          <ChevronDown size={15} className={`brgy-dropdown-chevron${open ? ' is-open' : ''}`} aria-hidden="true" />
+          <ChevronDown
+            key="chevron"
+            size={15}
+            strokeWidth={1.75}
+            className={`brgy-dropdown-chevron icon-swap${open ? ' is-open' : ''}`}
+            aria-hidden="true"
+          />
         )}
       </button>
 
       {open && (
         <div className="brgy-dropdown-popover" role="listbox" aria-label="Choose barangay">
           <div className="brgy-dropdown-search">
-            <Search size={14} aria-hidden="true" />
+            <Search size={14} strokeWidth={2} aria-hidden="true" />
             <input
               type="search"
               autoFocus
@@ -210,7 +217,7 @@ export default function ServicesPage() {
 
         <form className="marketplace-filters" role="search" aria-label="Filter gardening services" onSubmit={(event) => event.preventDefault()}>
           <label className="search-field">
-            <Search size={17} aria-hidden="true" />
+            <Search size={17} strokeWidth={1.75} aria-hidden="true" />
             <input aria-label="Search services, gardeners, or keywords" placeholder="Search services, gardeners, or keywords" value={filters.keyword} onChange={changeFilter('keyword')} />
             {filters.keyword && (
               <button
@@ -319,9 +326,9 @@ export default function ServicesPage() {
                     </strong>
                   </div>
                   <div className="marketplace-card-footer">
-                    <span className="card-area"><MapPin size={13} aria-hidden="true" /> {service.service_area}</span>
+                    <span className="card-area"><MapPin size={13} strokeWidth={2} aria-hidden="true" /> {service.service_area}</span>
                     <Link className="card-cta" to={`/services/${service.id}`}>
-                      View service <ArrowRight size={15} aria-hidden="true" />
+                      View service <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
                     </Link>
                   </div>
                 </div>

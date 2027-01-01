@@ -691,7 +691,7 @@ function InquiryForm() {
                 }}
               >
                 <span className="register-step-num" aria-hidden="true">
-                  {isDone ? <Check size={12} strokeWidth={3} /> : item.id}
+                  {isDone ? <Check size={12} strokeWidth={2} /> : item.id}
                 </span>
                 <span>{item.label}</span>
               </button>
@@ -1778,11 +1778,11 @@ function InquiryDetails({ id }) {
 
   return (
     <section className="container inquiry-content inq-hub-shell">
-      <Link className="back-link" to="/inquiries"><ArrowLeft size={15} /> Back to inquiries</Link>
+      <Link className="back-link" to="/inquiries"><ArrowLeft size={15} strokeWidth={1.75} /> Back to inquiries</Link>
       <header className="inq-hub-hero">
         <div>
           <p className="inq-hub-eyebrow">
-            <Sparkles size={14} />
+            <Sparkles size={14} strokeWidth={2} />
             {inquiry.request_type === 'general' ? 'Open request' : 'Direct inquiry'}
           </p>
           <h1>{inquiry.subject}</h1>
@@ -2351,7 +2351,7 @@ function InquiryDetails({ id }) {
                           onClick={() => { if (isDone) setAgreementEditStep(step.id) }}
                         >
                           <span className="register-step-num" aria-hidden="true">
-                            {isDone ? <Check size={12} strokeWidth={3} /> : step.id}
+                            {isDone ? <Check size={12} strokeWidth={2} /> : step.id}
                           </span>
                           <span>{step.label}</span>
                         </button>

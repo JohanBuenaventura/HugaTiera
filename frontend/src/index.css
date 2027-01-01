@@ -43,6 +43,47 @@
   --brand-dark: #304936;
   --accent: #D8A16F;
 
+  /* Warm Whitewash & Olive Palette Tokens (hex fallbacks + OKLCH) */
+  --whitewash: #F6F3EB;
+  --whitewash: oklch(0.962 0.011 91);
+  --whitewash-card: #FCFBF7;
+  --whitewash-card: oklch(0.986 0.006 94);
+  --whitewash-soft: #EFECE3;
+  --whitewash-soft: oklch(0.941 0.014 89);
+  --olive-ink: #2F3A19;
+  --olive-ink: oklch(0.326 0.056 121);
+  --olive-primary: #364418;
+  --olive-primary: oklch(0.358 0.068 122);
+  --olive-primary-hover: #273211;
+  --olive-primary-hover: oklch(0.289 0.057 122);
+  --olive-accent: #4D5D27;
+  --olive-accent: oklch(0.451 0.078 123);
+  --olive-soft: #E6ECDC;
+  --olive-soft: oklch(0.935 0.025 123);
+  --olive-muted: #5C634E;
+  --olive-muted: oklch(0.488 0.028 119);
+
+  /* Alpha Borders (adapt cleanly across whitewash, cards & photos) */
+  --alpha-border-subtle: rgba(47, 58, 25, 0.08);
+  --alpha-border: rgba(47, 58, 25, 0.12);
+  --alpha-border-strong: rgba(47, 58, 25, 0.24);
+  --alpha-divider: rgba(47, 58, 25, 0.08);
+  --alpha-danger-border: rgba(180, 35, 24, 0.24);
+
+  /* Balanced Status Tokens (hex fallbacks + OKLCH) */
+  --status-sage-bg: #E6ECDC;
+  --status-sage-bg: oklch(0.935 0.025 123);
+  --status-sage-fg: #273211;
+  --status-sage-fg: oklch(0.289 0.057 122);
+  --status-amber-bg: #FBF3E4;
+  --status-amber-bg: oklch(0.961 0.024 79);
+  --status-amber-fg: #6B4412;
+  --status-amber-fg: oklch(0.417 0.085 65);
+  --status-danger-bg: #FEECEB;
+  --status-danger-bg: oklch(0.952 0.024 22);
+  --status-danger-fg: #B42318;
+  --status-danger-fg: oklch(0.489 0.175 26);
+
   /* Organic Radii & Soft Shadows */
   --radius-sm: 12px;
   --radius-md: 18px;

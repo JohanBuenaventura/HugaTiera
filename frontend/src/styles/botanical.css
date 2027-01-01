@@ -5636,6 +5636,359 @@ textarea {
   }
 }
 
+/* 36. Visual Craft Polish Pass
+   Concentric radii, alpha borders, OKLCH tokens, matched icon weight,
+   masked scroll edges, blurred icon swaps, dynamic viewport & restrained multiply */
+
+/* --- 36a. Dynamic Viewport Units (vh fallback -> dvh / svh) --- */
+.assistant-gemini-workspace {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.landing-hero-has-photo {
+  min-height: calc(100vh - 72px);
+  min-height: calc(100svh - 72px);
+  isolation: isolate;
+}
+
+@media (min-width: 901px) {
+  .app-sidebar.float-rail-sidebar,
+  .member-workspace .app-sidebar.float-rail-sidebar[data-user-role='client'],
+  .member-workspace .app-sidebar.float-rail-sidebar[data-user-role='gardener'],
+  .member-workspace .app-sidebar.float-rail-sidebar[data-user-role='clerk'],
+  .app-sidebar.float-rail-sidebar[data-user-role='administrator'] {
+    height: calc(100vh - 28px) !important;
+    height: calc(100dvh - 28px) !important;
+    border: 1px solid var(--alpha-border-subtle) !important;
+    box-shadow: 0 12px 32px rgba(47, 58, 25, 0.055) !important;
+  }
+}
+
+/* --- 36b. Concentric Border Radii (inner = max(outer - padding, 6px)) --- */
+/* Floating rail expanded: outer 26px - pad 12px = 14px */
+.float-rail-sidebar .float-rail-search-input {
+  border-radius: 14px;
+  border-color: var(--alpha-border);
+}
+
+.float-rail-sidebar:not(.is-collapsed) .app-sidebar-nav a {
+  border-radius: 14px !important;
+}
+
+/* Floating rail collapsed: outer 28px - pad 10px = 18px; mini icon 12px */
+.float-rail-sidebar.is-collapsed .float-rail-search-btn,
+.float-rail-sidebar.is-collapsed .float-rail-group-tile {
+  border-radius: 18px;
+}
+
+.float-rail-sidebar.is-collapsed .float-rail-search-btn {
+  border-color: var(--alpha-border);
+}
+
+.float-rail-sidebar.is-collapsed .float-rail-mini-link {
+  border-radius: 12px;
+}
+
+/* Flyout card: outer 18px - pad 8px = 10px */
+.float-rail-flyout-card {
+  border-radius: 18px;
+  border-color: var(--alpha-border-subtle);
+}
+
+.float-rail-flyout-item {
+  border-radius: 10px;
+}
+
+/* Barangay dropdown: outer 18px - pad 10px = 8px */
+.brgy-dropdown-popover {
+  border-radius: 18px;
+  border-color: var(--alpha-border);
+}
+
+.brgy-dropdown-search,
+.brgy-dropdown-option {
+  border-radius: 8px;
+}
+
+/* Calm list row: outer 22px - pad 12px = 10px thumbnail */
+.calm-list-row {
+  padding: 12px 16px;
+  border-radius: 22px;
+  border-color: var(--alpha-border-subtle);
+}
+
+.calm-list-thumb {
+  border-radius: 10px;
+}
+
+/* Dialog modal: outer 22px - pad 12px = 10px close control */
+dialog.app-dialog .app-dialog-surface {
+  border-radius: 22px;
+  border: 1px solid var(--alpha-border);
+}
+
+.app-dialog-close {
+  border-radius: 10px;
+}
+
+/* Marketplace pill filter: outer pill - 6px pad = inner pill */
+.marketplace-content .marketplace-filters {
+  padding: 6px 8px;
+  border-color: var(--alpha-border);
+  background: var(--whitewash-card);
+}
+
+/* --- 36c. Alpha Borders & OKLCH Tokens --- */
+.float-rail-edge-toggle {
+  border-color: var(--alpha-border);
+}
+
+.float-rail-exp-group.has-divider,
+.float-rail-group.has-divider,
+.float-rail-sidebar .app-sidebar-footer {
+  border-top-color: var(--alpha-divider) !important;
+}
+
+.float-rail-tree::before,
+.float-rail-tree-link::before {
+  border-color: var(--alpha-border);
+  background-color: transparent;
+}
+
+.float-rail-tree::before {
+  background: var(--alpha-border);
+}
+
+.inq-offers-canvas .quotation-card,
+.inq-more-dropdown,
+.real-photo-frame,
+.landing-category-card,
+.landing-service-card,
+.landing-process-card,
+.landing-benefit-card,
+.landing-review-card,
+.landing-cta-card {
+  border-color: var(--alpha-border-subtle) !important;
+}
+
+.inq-offers-canvas .quotation-card:hover,
+.calm-list-row:hover:not(.is-skeleton),
+.landing-category-card:hover,
+.landing-service-card:hover,
+.landing-process-card:hover,
+.landing-benefit-card:hover {
+  border-color: var(--alpha-border-strong) !important;
+}
+
+.landing-glass-tile {
+  border-color: rgba(255, 255, 255, 0.58) !important;
+}
+
+.marketplace-photo-hero-badge {
+  background: rgba(230, 236, 220, 0.88);
+  border-color: var(--alpha-border);
+  color: var(--olive-ink);
+}
+
+.marketplace-content .marketplace-filters select,
+.brgy-dropdown {
+  border-left-color: var(--alpha-divider) !important;
+}
+
+.marketplace-content .marketplace-filters:focus-within,
+.brgy-dropdown-search:focus-within,
+.float-rail-search-input:focus-within,
+.calm-list-search:focus-within {
+  border-color: var(--alpha-border-strong);
+}
+
+.button,
+.profile-form .button,
+.auth-form .button,
+.inq-hub-btn-primary {
+  background: var(--olive-primary);
+  border-color: var(--olive-primary);
+  color: var(--whitewash);
+}
+
+.button:hover:not(:disabled),
+.profile-form .button:hover:not(:disabled),
+.auth-form .button:hover:not(:disabled),
+.inq-hub-btn-primary:hover:not(:disabled) {
+  background: var(--olive-primary-hover);
+  border-color: var(--olive-primary-hover);
+}
+
+.button-outline,
+.dashboard-page .button-outline,
+.marketplace-page .button-outline,
+.inq-hub-btn-soft,
+.table-action {
+  background: var(--whitewash-card);
+  border-color: var(--alpha-border);
+  color: var(--olive-ink);
+}
+
+.button-outline:hover:not(:disabled),
+.dashboard-page .button-outline:hover:not(:disabled),
+.marketplace-page .button-outline:hover:not(:disabled),
+.inq-hub-btn-soft:hover:not(:disabled),
+.table-action:hover:not(:disabled) {
+  background: var(--whitewash-soft);
+  border-color: var(--alpha-border-strong);
+  color: var(--olive-primary-hover);
+}
+
+.button-danger,
+.table-action-danger {
+  border-color: var(--alpha-danger-border);
+  color: var(--status-danger-fg);
+}
+
+.button-danger:hover:not(:disabled),
+.table-action-danger:hover:not(:disabled) {
+  background: var(--status-danger-bg);
+  border-color: var(--status-danger-fg);
+}
+
+.calm-list-tab.is-active {
+  background: var(--olive-primary);
+  color: var(--whitewash);
+}
+
+.inq-hub-shell .booking-next-banner {
+  background: var(--status-sage-bg) !important;
+  color: var(--status-sage-fg) !important;
+}
+
+.inq-hub-shell .booking-next-banner.tone-warning {
+  background: var(--status-amber-bg) !important;
+  color: var(--status-amber-fg) !important;
+}
+
+/* --- 36d. Matched Icon Weight (1.75 standard / 2 compact) --- */
+svg.lucide {
+  stroke-width: 1.75;
+}
+
+svg.lucide[width='12'],
+svg.lucide[width='13'],
+svg.lucide[width='14'] {
+  stroke-width: 2;
+}
+
+/* --- 36e. Masked Scroll Edges --- */
+.assistant-gemini-scroll {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+}
+
+@media (min-width: 901px) {
+  .float-rail-sidebar:not(.is-collapsed) .app-sidebar-nav {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 12px), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 12px), transparent 100%);
+  }
+}
+
+.brgy-dropdown-list {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 8px, #000 calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 8px, #000 calc(100% - 14px), transparent 100%);
+}
+
+@media (max-width: 760px) {
+  .calm-list-tabs,
+  .inq-hub-shell .detail-hub-tabs,
+  .notif-filter-tabs {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-right: 18px;
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 24px), transparent 100%);
+  }
+  .calm-list-tabs::-webkit-scrollbar,
+  .inq-hub-shell .detail-hub-tabs::-webkit-scrollbar,
+  .notif-filter-tabs::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* --- 36f. Blurred Icon Swaps (Toggle States Only) --- */
+@keyframes iconSwapBlur {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+  }
+}
+
+.icon-swap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: iconSwapBlur 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.brgy-dropdown-chevron {
+  transition: transform 0.18s ease, filter 0.18s ease, opacity 0.18s ease;
+}
+
+.app-dialog-close svg {
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.app-dialog-close:hover:not(:disabled) svg {
+  transform: rotate(90deg);
+}
+
+.inq-hub-search-clear {
+  transition: background-color 0.14s ease, transform 0.16s ease, filter 0.16s ease;
+}
+
+.inq-hub-search-clear:hover {
+  transform: scale(1.06);
+}
+
+/* --- 36g. Restrained Multiply Blending (decorative whitewash layers only) --- */
+.landing-hero.botanical-landing-hero::before,
+.landing-hero.botanical-landing-hero::after {
+  mix-blend-mode: multiply;
+}
+
+.real-photo-frame {
+  position: relative;
+}
+
+.real-photo-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(246, 243, 235, 0.16);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-swap {
+    animation: none !important;
+    filter: none !important;
+  }
+  .brgy-dropdown-chevron,
+  .app-dialog-close svg,
+  .inq-hub-search-clear {
+    transition: none !important;
+  }
+  .app-dialog-close:hover:not(:disabled) svg {
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .editorial-auth-page .auth-layout {
     animation: none !important;

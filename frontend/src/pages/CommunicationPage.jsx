@@ -548,7 +548,7 @@ export default function CommunicationPage({ mode = 'messages' }) {
                             key={notification.id}
                           >
                             <span className={`notif-icon-tile notif-icon-tile--${presentation.category} notif-tile-tone--${tone}`} aria-hidden="true">
-                              <Icon size={16} strokeWidth={2} />
+                              <Icon size={16} strokeWidth={1.75} />
                             </span>
                             <div className="notification-body">
                               <div className="notification-row-top">
@@ -602,7 +602,7 @@ export default function CommunicationPage({ mode = 'messages' }) {
                   <span className="panel-count">{conversations.length}</span>
                 </div>
                 <div className="msg-inbox-search">
-                  <Search size={15} aria-hidden="true" />
+                  <Search size={15} strokeWidth={1.75} aria-hidden="true" />
                   <input
                     aria-label="Search conversations by name or project"
                     placeholder="Search person or project..."
@@ -667,7 +667,7 @@ export default function CommunicationPage({ mode = 'messages' }) {
                         onClick={() => setSelectedId(null)}
                         aria-label="Back to conversations"
                       >
-                        <ArrowLeft size={16} />
+                        <ArrowLeft size={16} strokeWidth={1.75} />
                       </button>
                       <span className={`msg-avatar${selected.other_party_role === 'gardener' ? ' is-gardener' : ''}`} aria-hidden="true">
                         {getInitials(selected.other_party_name)}
@@ -686,12 +686,12 @@ export default function CommunicationPage({ mode = 'messages' }) {
                           )}
                           {selected.inquiry_location && (
                             <span className="msg-meta-chip">
-                              <MapPin size={12} aria-hidden="true" /> {selected.inquiry_location}
+                              <MapPin size={12} strokeWidth={2} aria-hidden="true" /> {selected.inquiry_location}
                             </span>
                           )}
                           {selected.booking_scheduled_start && (
                             <span className="msg-meta-chip">
-                              <CalendarDays size={12} aria-hidden="true" />{' '}
+                              <CalendarDays size={12} strokeWidth={2} aria-hidden="true" />{' '}
                               {new Date(selected.booking_scheduled_start).toLocaleDateString()}
                             </span>
                           )}
@@ -702,17 +702,17 @@ export default function CommunicationPage({ mode = 'messages' }) {
                     <div className="msg-thread-actions">
                       {selected.inquiry_id && (
                         <Link className="button button-outline button-sm" to={`/inquiries/${selected.inquiry_id}`}>
-                          <ClipboardList size={14} /> Open inquiry
+                          <ClipboardList size={14} strokeWidth={2} /> Open inquiry
                         </Link>
                       )}
                       {selected.booking_id && (
                         <Link className="button button-outline button-sm" to={`/bookings/${selected.booking_id}`}>
-                          <CalendarDays size={14} /> Open booking
+                          <CalendarDays size={14} strokeWidth={2} /> Open booking
                         </Link>
                       )}
                       {selected.other_party_role === 'gardener' && selected.other_party_id && (
                         <Link className="button button-outline button-sm" to={`/gardeners/${selected.other_party_id}`}>
-                          <ExternalLink size={14} /> Profile
+                          <ExternalLink size={14} strokeWidth={2} /> Profile
                         </Link>
                       )}
                     </div>
@@ -761,7 +761,7 @@ export default function CommunicationPage({ mode = 'messages' }) {
                       placeholder={`Reply to ${selected.other_party_name || 'conversation'}...`}
                     />
                     <button className="button" type="submit" disabled={!draft.trim() || sending}>
-                      <Send size={15} /> {sending ? 'Sending...' : 'Send'}
+                      <Send size={15} strokeWidth={1.75} /> {sending ? 'Sending...' : 'Send'}
                     </button>
                   </form>
                 </>

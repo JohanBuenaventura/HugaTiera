@@ -209,7 +209,11 @@ export function LoginPage() {
             onClick={() => setShowPassword((visible) => !visible)}
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
-            {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+            {showPassword ? (
+              <span key="hide" className="icon-swap"><EyeOff size={17} strokeWidth={1.75} /></span>
+            ) : (
+              <span key="show" className="icon-swap"><Eye size={17} strokeWidth={1.75} /></span>
+            )}
           </button>
         </div>
       </label>
@@ -712,7 +716,11 @@ export function RegisterPage() {
                       onClick={() => setShowPassword((visible) => !visible)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
-                      {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                      {showPassword ? (
+              <span key="hide" className="icon-swap"><EyeOff size={17} strokeWidth={1.75} /></span>
+            ) : (
+              <span key="show" className="icon-swap"><Eye size={17} strokeWidth={1.75} /></span>
+            )}
                     </button>
                   </div>
                 </label>
@@ -736,7 +744,11 @@ export function RegisterPage() {
                       onClick={() => setShowConfirmPassword((visible) => !visible)}
                       aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                     >
-                      {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                      {showConfirmPassword ? (
+                      <span key="hide-c" className="icon-swap"><EyeOff size={17} strokeWidth={1.75} /></span>
+                    ) : (
+                      <span key="show-c" className="icon-swap"><Eye size={17} strokeWidth={1.75} /></span>
+                    )}
                     </button>
                   </div>
                   {passwordsMismatch && <span className="field-error-note">Passwords do not match.</span>}

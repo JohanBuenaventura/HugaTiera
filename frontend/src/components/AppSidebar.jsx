@@ -278,7 +278,9 @@ export default function AppSidebar() {
           aria-expanded={!collapsed}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
-          {collapsed ? <ChevronRight size={13} strokeWidth={2.2} /> : <ChevronLeft size={13} strokeWidth={2.2} />}
+          <span key={collapsed ? 'expand' : 'collapse'} className="icon-swap">
+            {collapsed ? <ChevronRight size={13} strokeWidth={2} /> : <ChevronLeft size={13} strokeWidth={2} />}
+          </span>
         </button>
 
         <div className="app-sidebar-topline">
@@ -289,7 +291,7 @@ export default function AppSidebar() {
             aria-label={user?.role === 'client' ? 'HugaTiera marketplace' : 'HugaTiera dashboard'}
             title={collapsed ? 'HugaTiera' : undefined}
           >
-            <span className="brand-mark" aria-hidden="true"><Leaf size={18} strokeWidth={2.1} /></span>
+            <span className="brand-mark" aria-hidden="true"><Leaf size={18} strokeWidth={1.75} /></span>
             <span className="app-sidebar-brand-label">Huga<span>Tiera</span></span>
           </Link>
           <button
@@ -299,7 +301,9 @@ export default function AppSidebar() {
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
           >
-            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+            <span key={mobileOpen ? 'close' : 'menu'} className="icon-swap">
+              {mobileOpen ? <X size={20} strokeWidth={1.75} /> : <Menu size={20} strokeWidth={1.75} />}
+            </span>
           </button>
         </div>
 
@@ -312,11 +316,11 @@ export default function AppSidebar() {
                 aria-label="Search marketplace services"
                 title="Search services"
               >
-                <Search size={17} strokeWidth={1.8} />
+                <Search size={17} strokeWidth={1.75} />
               </Link>
             ) : (
               <label className="float-rail-search-input" aria-label="Filter navigation">
-                <Search size={15} strokeWidth={1.8} aria-hidden="true" />
+                <Search size={15} strokeWidth={1.75} aria-hidden="true" />
                 <input
                   type="search"
                   value={navQuery}
@@ -330,7 +334,7 @@ export default function AppSidebar() {
                     aria-label="Clear search"
                     onClick={() => setNavQuery('')}
                   >
-                    <X size={12} />
+                    <X size={12} strokeWidth={2} />
                   </button>
                 )}
               </label>
@@ -365,7 +369,7 @@ export default function AppSidebar() {
                         aria-label={section.label}
                         onClick={() => setOpenFlyoutKey((prev) => (prev === groupKey ? null : groupKey))}
                       >
-                        <GroupIcon size={19} strokeWidth={1.8} />
+                        <GroupIcon size={19} strokeWidth={1.75} />
                         {groupUnread > 0 && <span className="float-rail-dot" aria-hidden="true" />}
                       </button>
 
@@ -465,7 +469,7 @@ export default function AppSidebar() {
               onClick={() => setLogoutConfirmOpen(true)}
               title={collapsed ? 'Log out' : undefined}
             >
-              <LogOut size={16} strokeWidth={1.8} />
+              <LogOut size={16} strokeWidth={1.75} />
               <span className="app-sidebar-link-label">Log out</span>
             </button>
           </div>
@@ -528,7 +532,7 @@ export default function AppSidebar() {
               className={active ? 'is-active' : undefined}
               aria-current={active ? 'page' : undefined}
             >
-              <Icon size={18} strokeWidth={2} />
+              <Icon size={18} strokeWidth={1.75} />
               <span>{item.label}</span>
               {item.badge > 0 && <b className="mobile-nav-badge">{item.badge > 9 ? '9+' : item.badge}</b>}
             </Link>

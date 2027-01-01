@@ -340,7 +340,7 @@ export default function AssistantPage() {
           <div className="assistant-gemini-toprow">
             <div className="assistant-gemini-brand">
               <Link className="assistant-gemini-back" to={user ? '/dashboard' : '/'} aria-label={user ? 'Back to dashboard' : 'Back home'}>
-                <ArrowLeft size={18} />
+                <ArrowLeft size={18} strokeWidth={1.75} />
               </Link>
               {activeTab === 'chat' && (
                 <button
@@ -351,11 +351,11 @@ export default function AssistantPage() {
                   aria-expanded={historyOpen}
                   title={historyOpen ? 'Hide chat list' : 'Show chat list'}
                 >
-                  <PanelLeft size={18} />
+                  <PanelLeft size={18} strokeWidth={1.75} />
                 </button>
               )}
               <div className="assistant-gemini-title">
-                <Sparkles size={16} className="assistant-gemini-spark" aria-hidden="true" />
+                <Sparkles size={16} strokeWidth={1.75} className="assistant-gemini-spark" aria-hidden="true" />
                 <strong>{activeTab === 'visual' ? 'Visual Preview' : (activeChat?.title || 'Garden Assistant')}</strong>
                 <span>Zamboanga City</span>
               </div>
@@ -378,7 +378,7 @@ export default function AssistantPage() {
                   onClick={startNewChat}
                   aria-label="Start new chat"
                 >
-                  <Plus size={15} /> <span className="assistant-newchat-label">New chat</span>
+                  <Plus size={15} strokeWidth={1.75} /> <span className="assistant-newchat-label">New chat</span>
                 </button>
               )}
             </div>
@@ -391,7 +391,7 @@ export default function AssistantPage() {
               className={`assistant-mode-tab${activeTab === 'chat' ? ' is-active' : ''}`}
               onClick={() => setActiveTab('chat')}
             >
-              <Sparkles size={14} /> Chat
+              <Sparkles size={14} strokeWidth={2} /> Chat
             </button>
             <button
               type="button"
@@ -400,7 +400,7 @@ export default function AssistantPage() {
               className={`assistant-mode-tab${activeTab === 'visual' ? ' is-active' : ''}`}
               onClick={() => setActiveTab('visual')}
             >
-              <Wand2 size={14} /> Visual Preview
+              <Wand2 size={14} strokeWidth={2} /> Visual Preview
             </button>
           </div>
         </header>
@@ -564,7 +564,7 @@ export default function AssistantPage() {
                     disabled={loading || !input.trim()}
                     aria-label="Send message"
                   >
-                    <Send size={16} />
+                    <Send size={16} strokeWidth={1.75} />
                   </button>
                 </form>
                 <p className="assistant-gemini-footnote">
@@ -637,7 +637,7 @@ export default function AssistantPage() {
                         type="submit"
                         disabled={visualLoading || (usage?.imageQuota && usage.imageQuota.remaining <= 0)}
                       >
-                        <Wand2 size={15} /> {visualLoading ? 'Generating preview (~6–10s)...' : 'Generate visual preview'}
+                        <Wand2 size={15} strokeWidth={1.75} /> {visualLoading ? 'Generating preview (~6–10s)...' : 'Generate visual preview'}
                       </button>
                       <p className="assistant-disclaimer">
                         AI edits are visual concept previews only. Your original untouched photo is always preserved for accurate gardener quotes.
@@ -668,7 +668,7 @@ export default function AssistantPage() {
                             document.getElementById('visual-edit-instructions')?.focus()
                           }}
                         >
-                          <Plus size={14} /> Try another concept
+                          <Plus size={14} strokeWidth={2} /> Try another concept
                         </button>
                       </div>
 

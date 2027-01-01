@@ -90,7 +90,7 @@ export default function Modal({
             disabled={closeDisabled}
             onClick={() => { if (!closeDisabled) onClose?.() }}
           >
-            <X size={18} />
+            <X size={18} strokeWidth={1.75} />
           </button>
         </div>
         <div className="app-dialog-body">

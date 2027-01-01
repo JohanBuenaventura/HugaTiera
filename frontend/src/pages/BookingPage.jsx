@@ -260,7 +260,7 @@ function BookingForm() {
                 }}
               >
                 <span className="register-step-num" aria-hidden="true">
-                  {isDone ? <Check size={12} strokeWidth={3} /> : item.id}
+                  {isDone ? <Check size={12} strokeWidth={2} /> : item.id}
                 </span>
                 <span>{item.label}</span>
               </button>
@@ -1002,11 +1002,11 @@ function BookingDetails({ id }) {
 
   return (
     <section className="container booking-content inq-hub-shell">
-      <Link className="back-link" to="/bookings"><ArrowLeft size={15} /> Back to bookings</Link>
+      <Link className="back-link" to="/bookings"><ArrowLeft size={15} strokeWidth={1.75} /> Back to bookings</Link>
       <header className="inq-hub-hero">
         <div>
           <p className="inq-hub-eyebrow">
-            <Sparkles size={14} />
+            <Sparkles size={14} strokeWidth={2} />
             Service booking · {gardener ? booking.client_name : booking.gardener_name}
           </p>
           <h1>{booking.service_title || 'Gardening service'}</h1>
@@ -1032,7 +1032,7 @@ function BookingDetails({ id }) {
             </Link>
           )}
           <button className="inq-hub-btn-soft no-print" type="button" onClick={() => window.print()}>
-            <Printer size={14} />
+            <Printer size={14} strokeWidth={2} />
             Print / PDF
           </button>
         </div>
@@ -2051,7 +2051,7 @@ function BookingDetails({ id }) {
                 Open conversation
               </button>
               <button className="button button-outline button-sm" type="button" onClick={() => window.print()}>
-                <Printer size={14} /> Print / Save PDF
+                <Printer size={14} strokeWidth={2} /> Print / Save PDF
               </button>
               {canModifyScheduleOrCancel && (
                 <>
