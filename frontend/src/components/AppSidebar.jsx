@@ -701,14 +701,6 @@ export default function AppSidebar() {
         Skip to main content
       </a>
 
-      {isTouchDevice && mobileOpen && (
-        <div
-          className="touch-drawer-backdrop"
-          aria-hidden="true"
-          onClick={closeMobile}
-        />
-      )}
-
       <aside
         className={`app-sidebar float-rail-sidebar${collapsed ? ' is-collapsed' : ''}${mobileOpen ? ' is-mobile-open' : ''}${isTouchDevice && showCollapsingTitle && pageTitle ? ' has-collapsing-title' : ''}`}
         data-user-role={user.role}
@@ -770,7 +762,36 @@ export default function AppSidebar() {
           </button>
         </div>
 
+        {isTouchDevice && mobileOpen && (
+          <div
+            className="touch-drawer-backdrop"
+            aria-hidden="true"
+            onClick={closeMobile}
+          />
+        )}
+
         <div className="app-sidebar-drawer" ref={drawerRef}>
+          {isTouchDevice && (
+            <div className="touch-drawer-head">
+              <Link
+                className="brand app-sidebar-brand"
+                to={user?.role === 'client' ? '/services' : '/dashboard'}
+                onClick={closeMobile}
+                aria-label="HugaTiera home"
+              >
+                <span className="brand-mark" aria-hidden="true"><Leaf size={18} strokeWidth={1.75} /></span>
+                <span className="app-sidebar-brand-label">Huga<span>Tiera</span></span>
+              </Link>
+              <button
+                type="button"
+                className="touch-drawer-close"
+                aria-label="Close navigation menu"
+                onClick={closeMobile}
+              >
+                <X size={18} strokeWidth={1.75} />
+              </button>
+            </div>
+          )}
           <div className="float-rail-search-wrap">
             {collapsed && !isTouchDevice ? (
               <Link

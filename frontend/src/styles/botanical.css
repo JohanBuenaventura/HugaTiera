@@ -6040,6 +6040,14 @@ svg.lucide[width='14'] {
     transition: none !important;
   }
 
+  .app-sidebar.float-rail-sidebar.is-mobile-open,
+  .member-workspace .app-sidebar.float-rail-sidebar[data-user-role='client'].is-mobile-open,
+  .member-workspace .app-sidebar.float-rail-sidebar[data-user-role='gardener'].is-mobile-open,
+  .member-workspace .app-sidebar.float-rail-sidebar[data-user-role='clerk'].is-mobile-open,
+  .app-sidebar.float-rail-sidebar[data-user-role='administrator'].is-mobile-open {
+    z-index: 90 !important;
+  }
+
   .float-rail-edge-toggle,
   .float-rail-flyout,
   .float-rail-icon-stack,
@@ -6146,7 +6154,7 @@ svg.lucide[width='14'] {
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 84;
+    z-index: 91;
     background: rgba(28, 36, 16, 0.36);
     -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
@@ -6159,14 +6167,14 @@ svg.lucide[width='14'] {
     left: 0 !important;
     bottom: 0 !important;
     right: auto !important;
-    z-index: 88 !important;
+    z-index: 95 !important;
     display: flex !important;
     flex-direction: column !important;
     width: min(304px, 84vw) !important;
     height: 100vh !important;
     height: 100dvh !important;
     max-height: none !important;
-    padding: calc(18px + env(safe-area-inset-top, 0px)) 14px calc(22px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 14px calc(22px + env(safe-area-inset-bottom, 0px)) !important;
     border: 0 !important;
     border-right: 1px solid var(--alpha-border, rgba(47, 58, 25, 0.12)) !important;
     border-radius: 0 24px 24px 0 !important;
@@ -6178,6 +6186,40 @@ svg.lucide[width='14'] {
     overflow-y: auto;
     overscroll-behavior: contain;
     transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.26s ease;
+  }
+
+  .touch-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 2px 14px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--alpha-divider, rgba(47, 58, 25, 0.08));
+  }
+
+  .touch-drawer-head .app-sidebar-brand-label {
+    display: inline !important;
+  }
+
+  .touch-drawer-close {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    border-radius: 12px;
+    border: 1px solid var(--alpha-border-subtle, rgba(47, 58, 25, 0.08));
+    background: #FFFFFF;
+    color: var(--olive-ink, #2F3A19);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background-color 0.14s ease;
+  }
+
+  .touch-drawer-close:hover,
+  .touch-drawer-close:active {
+    background: var(--whitewash-soft, #EFECE3);
   }
 
   .float-rail-sidebar.is-mobile-open .app-sidebar-drawer {
@@ -6219,7 +6261,7 @@ svg.lucide[width='14'] {
     display: flex;
     align-items: center;
     gap: 6px;
-    width: auto;
+    width: min(420px, calc(100vw - 24px));
     max-width: calc(100vw - 24px);
     padding: 6px;
     border-radius: 999px;
@@ -6247,9 +6289,11 @@ svg.lucide[width='14'] {
 
   .touch-pill-track {
     position: relative;
+    flex: 1;
+    min-width: 0;
     display: grid;
     grid-auto-flow: column;
-    grid-template-columns: repeat(var(--pill-count, 4), minmax(56px, 72px));
+    grid-template-columns: repeat(var(--pill-count, 4), minmax(0, 1fr));
     align-items: center;
     border-radius: 999px;
   }
@@ -6277,9 +6321,9 @@ svg.lucide[width='14'] {
     align-items: center;
     justify-content: center;
     gap: 2px;
-    min-width: 52px;
+    min-width: 0;
     min-height: 48px;
-    padding: 5px 6px;
+    padding: 5px 4px;
     border-radius: 999px;
     color: var(--olive-muted, #5C634E);
     font-size: 10.5px;
@@ -6654,6 +6698,7 @@ svg.lucide[width='14'] {
 
   .mobile-bottom-nav.touch-floating-pill,
   .mobile-bottom-nav.touch-floating-pill.is-watch {
+    width: auto;
     gap: 4px;
     padding: 4px;
     max-width: calc(100vw - 12px);
@@ -6661,6 +6706,7 @@ svg.lucide[width='14'] {
   }
 
   .touch-pill-track {
+    flex: none;
     grid-template-columns: repeat(var(--pill-count, 3), 38px);
   }
 
